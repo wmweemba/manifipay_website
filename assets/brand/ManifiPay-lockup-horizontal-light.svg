@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" width="400" height="110" role="img" aria-label="ManifiPay">
+  <defs></defs>
+  <title>ManifiPay — horizontal lockup (light background)</title>
+  <path fill="#C1554A" fill-rule="evenodd" transform="translate(14,16) scale(0.78)" d="M25 6 75 6 98 50 75 94 25 94 2 50Z M33 29 67 29 50 66Z"></path>
+  <text x="108" y="73" font-family="&#39;Bricolage Grotesque&#39;,&#39;Arial Narrow&#39;,sans-serif" font-weight="700" font-size="54" letter-spacing="-1.6"><tspan fill="#1A1714">Manifi</tspan><tspan fill="#C1554A">Pay</tspan></text>
+</svg>
