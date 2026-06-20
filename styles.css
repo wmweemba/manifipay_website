@@ -108,6 +108,7 @@ a { color: inherit; }
   border-radius: 12px;
   cursor: pointer;
 }
+.btn[hidden] { display: none; }
 .btn-ink {
   background: #1A1714;
   color: #F5F1EA;
@@ -721,3 +722,222 @@ a { color: inherit; }
   color: #7E7567;
 }
 .footer-legal { max-width: 560px; line-height: 1.5; }
+
+/* ============================================================
+   Application form — modal, form fields, confirmation panel
+   New section, added for the loan application form (CLAUDE.md
+   build order step 2). Establishes the first input/select/radio
+   styling in the codebase; follows the existing card/button
+   language (cream surfaces, ink text, accent focus states)
+   rather than introducing a new visual language.
+   ============================================================ */
+
+/* A light-surface ghost button — .btn-ghost is dark-surface only,
+   so this fills the gap for the modal's secondary "Back" action. */
+.btn-ghost-ink {
+  background: transparent;
+  color: #1A1714;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: 1px solid #E8DFD2;
+}
+
+/* ---- Confirmation panel ---- */
+.confirmation {
+  background: #EFE8DC;
+  border-top: 1px solid #E5DCD0;
+  scroll-margin-top: 24px;
+}
+.confirmation .container {
+  padding-top: clamp(56px, 9vw, 100px);
+  padding-bottom: clamp(56px, 9vw, 100px);
+}
+.confirmation-card {
+  background: #FCFAF6;
+  border: 1px solid #E8DFD2;
+  border-radius: 22px;
+  padding: clamp(28px, 5vw, 44px);
+  max-width: 640px;
+}
+.confirmation-text {
+  font-size: 16px;
+  line-height: 1.55;
+  color: #6B6155;
+  max-width: 480px;
+  margin: 14px 0 26px;
+}
+.confirmation-ref {
+  background: #1A1714;
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: inline-block;
+}
+.confirmation-ref-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #c1554a;
+  margin: 0 0 6px;
+}
+.confirmation-ref-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #F5F1EA;
+  margin: 0;
+}
+
+/* ---- Modal overlay & shell ---- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(26, 23, 20, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 40px);
+  overflow-y: auto;
+}
+.modal-overlay[hidden] { display: none; }
+.modal {
+  background: #FCFAF6;
+  color: #1A1714;
+  border-radius: 22px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: clamp(24px, 4vw, 36px);
+}
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.modal-head .eyebrow { margin-bottom: 10px; }
+.modal-close {
+  background: transparent;
+  border: none;
+  font-size: 26px;
+  line-height: 1;
+  color: #6B6155;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  flex: none;
+}
+.modal-close:hover { background: #EFE8DC; }
+
+/* Step indicator — reuses the mono step-number language from .step-card */
+.modal-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.modal-progress-step {
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #B0A695;
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.modal-progress-step.is-active {
+  color: #c1554a;
+  border-bottom-color: #c1554a;
+}
+.modal-progress-step.is-complete { color: #1A1714; }
+
+/* ---- Exit-progress warning banner ---- */
+.modal-exit-warning {
+  background: #EFE8DC;
+  border: 1px solid #E8DFD2;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.modal-exit-warning p {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  color: #1A1714;
+}
+.modal-exit-warning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---- Form fields ---- */
+.form-step { border: none; padding: 0; margin: 0; }
+.form-step-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.form-field { margin-bottom: 16px; }
+.form-field label {
+  display: block;
+  font-family: 'Space Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6B6155;
+  margin-bottom: 7px;
+}
+.form-field input,
+.form-field select {
+  width: 100%;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 16px;
+  color: #1A1714;
+  background: #FFFFFF;
+  border: 1px solid #E8DFD2;
+  border-radius: 12px;
+  padding: 13px 14px;
+}
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: #c1554a;
+  box-shadow: 0 0 0 3px rgba(193, 85, 74, 0.16);
+}
+.form-field input:disabled {
+  background: #EFE8DC;
+  color: #6B6155;
+}
+.form-field input[aria-invalid="true"],
+.form-field select[aria-invalid="true"] {
+  border-color: #c1554a;
+}
+
+/* ---- Live repayment preview (step 3) — reuses the system's
+   label-above-figure money pattern, same as the homepage calculator ---- */
+.repayment-preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+.repayment-preview[hidden] { display: none; }
+.repayment-preview-stat {
+  background: #1A1714;
+  border: 1px solid #34291F;
+}
+.repayment-preview-stat .calc-stat-label { color: #9A9082; }
+.repayment-preview-stat .calc-stat-value { color: #F5F1EA; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}

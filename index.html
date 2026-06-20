@@ -22,7 +22,7 @@
         <svg class="brand-mark" aria-hidden="true" viewBox="0 0 100 100" role="img" aria-label="ManifiPay"><path fill="#C1554A" fill-rule="evenodd" d="M25 6 75 6 98 50 75 94 25 94 2 50Z M33 29 67 29 50 66Z"></path></svg>
         <span class="brand-name">ManifiPay</span>
       </a>
-      <a class="btn btn-ink" href="#apply">Apply now</a>
+      <a class="btn btn-ink" href="#apply" id="header-apply-btn">Apply now</a>
     </div>
   </header>
 
@@ -230,11 +230,156 @@
       </div>
 
       <div class="apply-actions">
-        <a class="btn btn-ink btn-lg" href="#apply">Start your application →</a>
+        <a class="btn btn-ink btn-lg" href="#apply" id="apply-cta-btn">Start your application →</a>
         <span class="apply-call">or call <strong>+260 974 579 311</strong></span>
       </div>
     </div>
   </section>
+
+  <!-- ============ APPLICATION CONFIRMATION ============ -->
+  <!-- Hidden by default. Shown + scrolled into view by application-form.js
+       after a (mock or real) successful submission. Not part of the modal. -->
+  <section class="confirmation" id="application-confirmation" hidden>
+    <div class="container">
+      <article class="confirmation-card">
+        <p class="eyebrow eyebrow-rust">Application received</p>
+        <h2 class="section-title">We've got your application.</h2>
+        <p class="confirmation-text">Our team will review your details and be in touch shortly to arrange your asset valuation. Keep your reference number handy.</p>
+        <div class="confirmation-ref">
+          <p class="confirmation-ref-label">Reference number</p>
+          <p class="confirmation-ref-value mono" id="confirmation-ref-value">—</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ APPLICATION MODAL ============ -->
+  <!-- Hidden by default. Opened by application-form.js from any of the
+       three "Apply" triggers in the page. -->
+  <div class="modal-overlay" id="application-modal-overlay" hidden>
+    <div class="modal" id="application-modal" role="dialog" aria-modal="true" aria-labelledby="application-modal-title">
+
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow eyebrow-rust" id="application-modal-title">Loan application</p>
+          <div class="modal-progress" aria-hidden="true">
+            <span class="modal-progress-step is-active" data-step-indicator="1">01 · Personal</span>
+            <span class="modal-progress-step" data-step-indicator="2">02 · Employment</span>
+            <span class="modal-progress-step" data-step-indicator="3">03 · Loan details</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close application form">&times;</button>
+      </div>
+
+      <div class="modal-exit-warning" id="modal-exit-warning" hidden>
+        <p>You'll lose your progress if you close now.</p>
+        <div class="modal-exit-warning-actions">
+          <button type="button" class="btn btn-ghost-ink" id="modal-exit-cancel">Keep editing</button>
+          <button type="button" class="btn btn-ink" id="modal-exit-confirm">Discard &amp; close</button>
+        </div>
+      </div>
+
+      <form id="application-form" novalidate>
+
+        <fieldset class="form-step" data-step="1">
+          <legend class="form-step-title">Personal info</legend>
+
+          <div class="form-field">
+            <label for="form-full-name">Full name</label>
+            <input type="text" id="form-full-name" name="full_name" autocomplete="name" required>
+          </div>
+
+          <div class="form-field">
+            <label for="form-nrc">NRC number</label>
+            <input type="text" id="form-nrc" name="nrc_number" required>
+          </div>
+
+          <div class="form-field">
+            <label for="form-phone">Phone number</label>
+            <input type="tel" id="form-phone" name="phone" autocomplete="tel" required>
+          </div>
+
+          <div class="form-field">
+            <label for="form-email">Email (optional)</label>
+            <input type="email" id="form-email" name="email" autocomplete="email">
+          </div>
+        </fieldset>
+
+        <fieldset class="form-step" data-step="2" hidden>
+          <legend class="form-step-title">Employment &amp; income</legend>
+
+          <div class="form-field">
+            <label for="form-employment-status">Employment status</label>
+            <select id="form-employment-status" name="employment_status" required>
+              <option value="" disabled selected>Select one</option>
+              <option value="employed">Employed</option>
+              <option value="self_employed">Self-employed</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field" id="form-employer-field" hidden>
+            <label for="form-employer-name">Employer name</label>
+            <input type="text" id="form-employer-name" name="employer_name">
+          </div>
+
+          <div class="form-field">
+            <label for="form-monthly-income">Monthly income (K)</label>
+            <input type="number" id="form-monthly-income" name="monthly_income" min="0" step="1" required>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-step" data-step="3" hidden>
+          <legend class="form-step-title">Loan details</legend>
+
+          <div class="form-field">
+            <label for="form-loan-amount">Loan amount requested (K)</label>
+            <input type="number" id="form-loan-amount" name="loan_amount" min="1000" step="1000" required>
+          </div>
+
+          <div class="form-field">
+            <label for="form-loan-purpose">Loan purpose</label>
+            <select id="form-loan-purpose" name="loan_purpose" required>
+              <option value="" disabled selected>Select one</option>
+              <option value="business">Business</option>
+              <option value="medical">Medical</option>
+              <option value="education">Education</option>
+              <option value="household">Household</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-field" id="form-loan-purpose-other-field" hidden>
+            <label for="form-loan-purpose-other">Tell us more</label>
+            <input type="text" id="form-loan-purpose-other" name="loan_purpose_other">
+          </div>
+
+          <div class="form-field">
+            <label for="form-repayment-term">Repayment term</label>
+            <input type="text" id="form-repayment-term" value="30 days" disabled>
+          </div>
+
+          <div class="repayment-preview" id="repayment-preview" hidden>
+            <div class="calc-stat repayment-preview-stat">
+              <p class="calc-stat-label">Interest · flat 25%</p>
+              <p class="calc-stat-value mono" id="repayment-preview-interest">K0</p>
+            </div>
+            <div class="calc-stat repayment-preview-stat">
+              <p class="calc-stat-label">Total to repay · day 30</p>
+              <p class="calc-stat-value mono" id="repayment-preview-total">K0</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost-ink" id="modal-back-btn" hidden>Back</button>
+          <button type="button" class="btn btn-accent" id="modal-next-btn">Next →</button>
+          <button type="submit" class="btn btn-accent" id="modal-submit-btn" hidden>Submit application</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
 
   <!-- ============ FOOTER ============ -->
   <footer class="site-footer">
@@ -274,5 +419,7 @@
   <!-- Progressive enhancement only: makes the calculator slider live.
        The page renders fully and correctly without it. -->
   <script src="calculator.js"></script>
+  <!-- Loan application modal: steps, validation, live preview, mock submit. -->
+  <script src="application-form.js"></script>
 </body>
 </html>
