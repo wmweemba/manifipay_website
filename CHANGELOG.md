@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed an opaque background `<rect>` from `assets/brand/ManifiPay-lockup-horizontal-dark.svg` so it is transparent like the other three lockup variants.
 
 ### Added
+- Self-hosted fonts: `assets/fonts/bricolage-grotesque-variable-latin.woff2`, `hanken-grotesk-variable-latin.woff2`, `space-mono-400-latin.woff2`, `space-mono-700-latin.woff2` — latin-subset woff2 files (CLAUDE.md build order item 4). Removes the third-party Google Fonts CDN request.
+- Favicon and social preview assets generated from `assets/brand/ManifiPay-mark.svg` (CLAUDE.md build order item 5): `favicon.ico` (root, multi-size 16/32/48), `assets/brand/favicon-32x32.png`, `assets/brand/favicon-16x16.png`, `assets/brand/apple-touch-icon.png`.
+- `assets/brand/og-image.png` — static 1200×630 social/WhatsApp link-preview image. Ink background, `ManifiPay-lockup-horizontal-dark.svg`, hero headline ("Pledge an asset. Get cash today.") with "today." in the accent colour, and the hero's pill-row copy (flat 25% interest / 30-day term / same-day cash) reusing the existing component styling. Built from the self-hosted fonts already in `assets/fonts/`, no new copy.
 - Loan application modal — 3-step form (Personal info → Employment & income → Loan details), triggered from header "Apply now," calculator "Apply for K—," and apply CTA "Start your application." Calculator trigger pre-fills loan amount. Live repayment preview on step 3 (flat 25%/30-day, same calc as `calculator.js`). Fixed, disabled 30-day term display (product has one term). Per-step validation with conditional required fields (employer name, loan-purpose free text). Exit-progress warning banner on steps 2–3. Focus trap, Escape-to-close, accessible labels and input types. Dedicated confirmation section with reference number, shown on submit.
 - `application-form.js` — new file, isolated modal logic (steps, validation, mock submit, repayment preview).
 - Initial homepage build (`index.html`, `styles.css`, `calculator.js`) — sticky header, hero, how-it-works, accepted collateral, loan calculator, apply CTA, footer.
@@ -25,7 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.gitignore` to exclude OS-generated files (`.DS_Store`).
 
 ### Changed
-- `styles.css` — new delimited section for modal/form styles, plus two visibility-bug fixes that apply site-wide: `.btn[hidden]` and the repayment-preview `[hidden]` rule (CSS specificity was overriding the native `hidden` attribute on buttons and the preview block).
+- `index.html` — removed Google Fonts `<link>`/`preconnect` tags in favour of self-hosted `@font-face` rules; added `<link rel="icon">` (ico, svg, 32px/16px png) and `<link rel="apple-touch-icon">` tags; added Open Graph meta tags (`og:title`, `og:description`, `og:type`, `og:url`, `og:image`, `og:image:width`, `og:image:height`) and Twitter card meta tags (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`).
+- `styles.css` — new delimited `@font-face` section for the three self-hosted type families, plus the existing new delimited section for modal/form styles, and two visibility-bug fixes that apply site-wide: `.btn[hidden]` and the repayment-preview `[hidden]` rule (CSS specificity was overriding the native `hidden` attribute on buttons and the preview block).
 - Restructured repository from a flat layout into `assets/brand/` and `docs/` folders; moved the real site files (`index.html`, `styles.css`, `calculator.js`) out of a nested `assets/brand/manifipay-site/` export folder to the repo root.
 - Fixed a bare-filename reference (`ManifiPay-mark.svg`) in `UI_SPEC.md` Section 6 to use the correct `assets/brand/` path.
 
