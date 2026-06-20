@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Replaced the placeholder `.brand-mark` "M" text in the header and footer with the real inlined `ManifiPay-mark.svg` (CLAUDE.md's outstanding logo-swap item).
+- Removed a conflicting `background`/`box-shadow` on `.brand-mark` (`styles.css`) that matched the mark SVG's own fill colour and would have rendered the logo invisible.
+- Corrected placeholder contact details in `index.html`: phone `+260 211 000 000` → `+260 974 579 311`; footer email `hello@manifipay.zm` → `info@manifipay.com`.
+- Removed an opaque background `<rect>` from `assets/brand/ManifiPay-lockup-horizontal-dark.svg` so it is transparent like the other three lockup variants.
+
 ### Added
 - Initial homepage build (`index.html`, `styles.css`, `calculator.js`) — sticky header, hero, how-it-works, accepted collateral, loan calculator, apply CTA, footer.
 - `CLAUDE.md` — project orientation and build-order documentation for Claude Code.

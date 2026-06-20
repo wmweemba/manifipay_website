@@ -173,15 +173,9 @@ a { color: inherit; }
   width: 34px;
   height: 34px;
   border-radius: 10px;
-  background: #c1554a;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800;
-  color: #FCFAF6;
-  font-size: 20px;
-  box-shadow: 0 4px 12px rgba(193, 85, 74, 0.4);
 }
 .brand-name {
   font-family: 'Bricolage Grotesque', sans-serif;
@@ -681,8 +675,6 @@ a { color: inherit; }
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  font-size: 19px;
-  box-shadow: none;
 }
 .brand-name-light { color: #F5F1EA; font-size: 20px; }
 .footer-blurb {
