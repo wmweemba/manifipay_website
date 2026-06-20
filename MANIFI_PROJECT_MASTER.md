@@ -1,0 +1,541 @@
+# Manifi Build Project — Master Reference Document
+
+> **Project:** Manifi Investments Limited — Website & Loan Management System
+> **Client:** Clement Mweetwa, CEO — Manifi Investments Limited
+> **Delivery Partner:** Nexus Consulting Services Limited
+> **Lead:** William Mweemba
+> **Document Status:** Living Document — update continuously throughout the project
+> **Created:** June 2026
+> **Last Updated:** June 2026
+
+---
+
+## Table of Contents
+
+1. [Project Overview](#1-project-overview)
+2. [Commercial Summary](#2-commercial-summary)
+3. [Contacts & Stakeholders](#3-contacts--stakeholders)
+4. [Infrastructure & Hosting](#4-infrastructure--hosting)
+5. [Phase 1 — Website Build](#5-phase-1--website-build)
+6. [Phase 2 — LMS Deployment (NdalamaHub)](#6-phase-2--lms-deployment-ndalamahub)
+7. [Phase 3 — Email Notifications](#7-phase-3--email-notifications)
+8. [Phase 4 — Website × LMS Integration](#8-phase-4--website--lms-integration)
+9. [Support & Subscription System](#9-support--subscription-system)
+10. [Delivery Timeline & Milestones](#10-delivery-timeline--milestones)
+11. [Decisions Log](#11-decisions-log)
+12. [Outstanding Items & Blockers](#12-outstanding-items--blockers)
+13. [Changelog](#13-changelog)
+
+---
+
+## 1. Project Overview
+
+### What This Project Is
+
+Manifi Investments Limited is an SME lender in Zambia currently managing its loan portfolio manually. Nexus Consulting Services has been engaged to:
+
+1. Design and build a professional, high-quality marketing website at **manifipay.com**
+2. Deploy and configure **NdalamaHub** — Nexus's cloud-hosted Loan Management System — on a monthly subscription basis
+3. Connect the two: loan applications submitted via the website eventually feed directly into the LMS
+
+This is a phased, multi-month engagement. The website comes first, then the LMS goes live, then features are layered on top over three months.
+
+### Why This Project Matters (Beyond Manifi)
+
+Every website Nexus builds is a live showcase of what the company can do. The manifipay.com site is not just a client deliverable — it is a public billboard for Nexus's design and development capability. It should be built to that standard.
+
+The NdalamaHub deployment is Nexus's first paying SaaS/LMS customer. Getting this right — delivery, support, feedback loop, pricing evolution — sets the template for every future LMS client.
+
+### Guiding Principles
+
+- **Under-promise, over-deliver.** Commit to conservative timelines, then beat them.
+- **Real feedback over assumptions.** Manifi's day-to-day usage will surface bugs and gaps that no spec document can anticipate. Treat their feedback as product development fuel.
+- **Build once, reuse.** Every feature built for Manifi (email alerts, support system, subscription flow) feeds back into the core NdalamaHub product and benefits all future tenants.
+- **Zambia-first pragmatism.** Mobile money is the primary payment rail. Email is the primary communication channel. SMS is desirable but out of scope for now. Design decisions should reflect Zambian SME realities.
+
+---
+
+## 2. Commercial Summary
+
+### Website Build
+
+| Item | Detail |
+|---|---|
+| Domain | manifipay.com (purchased by Nexus on behalf of Manifi) |
+| Domain Cost | ZMW 500 (paid by client) |
+| Web Design Fee | ZMW 5,000 (50% down = ZMW 2,500 paid; 50% due on delivery) |
+| Annual Hosting Fee | ZMW 4,000 (included in down payment; covers first year) |
+| Down Payment Received | ZMW 5,000 total (ZMW 500 domain + ZMW 4,500 = 50% web fee + hosting) |
+| Balance Due on Delivery | ZMW 2,500 |
+
+> **Note:** Clarify the exact breakdown of the ZMW 4,500 down payment with Clement before final invoice — confirm whether the ZMW 4,000 hosting was fully settled in the down payment or if a portion remains.
+
+### NdalamaHub LMS Subscription
+
+| Item | Detail |
+|---|---|
+| Monthly Subscription | ZMW 300 / month |
+| Setup / Onboarding Fee | Waived |
+| Minimum Commitment | 3 months |
+| Billing | Monthly |
+| Payment Methods | MTN Mobile Money / Airtel Money / Bank Transfer |
+| Contract Review Point | End of Month 3 — pricing and scope reviewed jointly |
+| First Payment Due | On contract signing / go-live |
+
+### Pricing Philosophy
+
+The ZMW 300/month starting price is intentionally accessible. The intent is to grow with Manifi as their portfolio grows. Pricing will be reviewed transparently — always with notice and agreement before any change. Feedback from Manifi during the first 3 months will directly shape product improvements that benefit both parties.
+
+---
+
+## 3. Contacts & Stakeholders
+
+### Client
+
+| Role | Name | Contact |
+|---|---|---|
+| CEO / Primary Contact | Clement Mweetwa | TBC — obtain on onboarding |
+| Other Staff (LMS users) | TBC | Obtain on onboarding |
+
+> **Action:** Get full contact details, staff names, and email addresses for all LMS users from Clement before go-live.
+
+### Nexus / Delivery
+
+| Role | Name | Contact |
+|---|---|---|
+| Lead Developer & PM | William Mweemba | info@mynexusgroup.com |
+| Company | Nexus Consulting Services Limited | https://mynexusgroup.com |
+| Phone | +260 954 056 156 | |
+
+---
+
+## 4. Infrastructure & Hosting
+
+### Overview
+
+| Asset | Location | Notes |
+|---|---|---|
+| manifipay.com (website) | Coolify / Hetzner VPS | Nexus-managed |
+| NdalamaHub LMS (app) | Coolify / Hetzner VPS | Nexus-managed, multi-tenant |
+| NdalamaHub database | MongoDB on Hetzner VPS | Manifi tenant isolated |
+| Manifi email (MX) | Hosting.com | Nexus-managed, separate from VPS |
+
+### Domain
+
+- **Registrar:** TBC — confirm where manifipay.com was registered
+- **DNS:** Point A records to Coolify VPS IP
+- **SSL:** Let's Encrypt via Coolify (auto-renew)
+- **Email MX:** Point to Hosting.com mail servers for Manifi staff email
+
+### Coolify Deployment Notes
+
+- Create a dedicated Coolify project: `manifi-investments`
+- Website and LMS should be separate Coolify apps within the same project
+- Environment variables (DB connection strings, email credentials, Telegram tokens) must be set per-app in Coolify — never hardcoded
+- Backups: configure automated daily MongoDB backups before go-live
+
+### Environment Variables Required
+
+**Website app:**
+```
+RESEND_API_KEY=
+CONTACT_FORM_TO=          # Manifi staff email
+LOAN_APP_NOTIFY_EMAIL=    # email that receives PDF loan applications
+```
+
+**NdalamaHub LMS app (Manifi tenant):**
+```
+MONGODB_URI=
+JWT_SECRET=
+RESEND_API_KEY=
+SUPPORT_FROM_EMAIL=
+ADMIN_EMAIL=              # William's email
+SUPER_ADMIN_EMAIL=        # fallback
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+TENANT_ID=manifi
+```
+
+> Fill these in as the project progresses. Never commit real values to this document — use it as a reference for which vars are needed.
+
+---
+
+## 5. Phase 1 — Website Build
+
+### Objective
+
+Deliver a professional, high-quality marketing website for Manifi Investments at manifipay.com. The site must:
+
+- Build trust with prospective borrowers
+- Clearly communicate Manifi's loan products and eligibility
+- Provide a working loan calculator
+- Capture loan applications via a form
+- Be visually impressive — this is a live Nexus showcase
+
+### Design Direction
+
+The website is a live billboard for Nexus's design capability. Aim for:
+
+- Scroll-driven animations and motion (GSAP, Lenis, or vanilla CSS depending on final stack choice)
+- Clean, modern financial services aesthetic — trust, professionalism, approachability
+- Mobile-first (most Zambian users will access on mobile)
+- Fast load times — no bloated frameworks unless justified
+
+> **Stack Decision:** Not locked. Options are Vanilla JS/HTML/CSS (maximum performance, full control), or a lightweight React/Vite build. Decision depends on complexity of animations and features required. **Get client brief on desired features before committing to stack.**
+
+### Pages / Sections Required
+
+| Section | Content | Status |
+|---|---|---|
+| Hero | Tagline, CTA to apply | Not started |
+| About Manifi | Who they are, mission | Not started |
+| Loan Products | Loan types, amounts, terms, rates | Awaiting client brief |
+| Loan Calculator | Interactive calculator — flat/reducing balance | Not started |
+| How It Works | Step-by-step application process | Not started |
+| Loan Application Form | Captures applicant details — feeds PDF interim, then LMS | Not started |
+| Contact / Footer | Address, phone, email, social | Not started |
+
+### Loan Calculator Requirements
+
+- Input: Loan amount, interest rate, term (months)
+- Support both flat rate and reducing balance calculation methods
+- Output: Monthly instalment, total interest, total repayable
+- Mobile-friendly UI
+- Should match NdalamaHub's calculation logic exactly (so figures are consistent across both platforms)
+
+### Loan Application Form — Interim Flow (Month 1–2)
+
+Until the LMS integration is live (Phase 4), the form will:
+
+1. Collect applicant details (name, NRC, phone, email, employment, loan amount requested, purpose)
+2. On submission — generate a filled PDF application form
+3. Email the PDF to the designated Manifi staff email address
+4. Show the applicant a confirmation message with a reference number
+
+**No applicant data is stored in a database at this stage.** The PDF email is the record.
+
+> See Phase 4 for the full integration spec.
+
+### Client Brief — Outstanding
+
+Before design begins, get the following from Clement:
+
+- [ ] Manifi brand colours and any existing logo/brand assets
+- [ ] Loan products: names, amounts (min/max), interest rates, terms, eligibility criteria
+- [ ] Existing marketing copy or about-us text (or confirm Nexus will write it)
+- [ ] Desired pages or sections beyond the above list
+- [ ] Any reference sites they like (for design direction)
+- [ ] Staff email address(es) to receive loan application PDFs
+
+---
+
+## 6. Phase 2 — LMS Deployment (NdalamaHub)
+
+### Objective
+
+Deploy NdalamaHub for Manifi as a live, configured tenant. Staff are onboarded and begin recording new loans from go-live date.
+
+### Scope at Go-Live (Month 1)
+
+- Full loan lifecycle: application → approval → disbursement → repayment tracking
+- Repayment schedule generation (flat rate and reducing balance)
+- Role-based access (configure roles based on Manifi staff structure)
+- Dashboard: portfolio overview, active loans, upcoming repayments
+- PDF and Excel export
+- In-app support ticket system (see Section 9)
+- Subscription payment flow (see Section 9)
+
+### Out of Scope at Go-Live
+
+- Email reminders (Month 2 — Section 7)
+- Website integration (Month 3 — Section 8)
+- Historical loan data migration (not in scope — Manifi starts fresh from go-live)
+- SMS notifications (future add-on)
+
+### Onboarding Requirements
+
+Gather the following from Clement before configuring the Manifi tenant:
+
+- [ ] Staff names, email addresses, and roles (who approves? who disburses? who views only?)
+- [ ] Loan product catalogue: product names, interest rate type (flat/reducing), default terms
+- [ ] Preferred go-live date
+- [ ] Manifi's logo and brand colours (for tenant customisation within NdalamaHub if applicable)
+
+### NdalamaHub Audit
+
+Before Manifi goes live, run a full Claude Code audit of the NdalamaHub codebase against this checklist:
+
+- [ ] Multi-tenant isolation confirmed (no data leakage between tenants)
+- [ ] Loan calculation logic verified (flat rate + reducing balance)
+- [ ] Role-based access working correctly for all routes
+- [ ] PDF export functional
+- [ ] Excel export functional
+- [ ] Support system wired up (Section 9)
+- [ ] Subscription/payment flow wired up (Section 9)
+- [ ] Environment variables documented and all secrets out of codebase
+- [ ] Error handling reviewed — no raw stack traces exposed to users
+- [ ] Mobile responsiveness confirmed
+
+> **Prompt for Claude Code audit:** *"Audit the NdalamaHub codebase against the Manifi go-live checklist in MANIFI_PROJECT_MASTER.md Section 6. For each item, confirm pass/fail and note any gaps or recommended fixes before production deployment."*
+
+---
+
+## 7. Phase 3 — Email Notifications
+
+### Objective
+
+Activate automated email communications to borrowers and Manifi staff. Target delivery: Month 2 (ahead of committed Month 2 schedule).
+
+### Notification Types
+
+| Trigger | Recipient | Channel | Notes |
+|---|---|---|---|
+| Repayment due in X days | Borrower | Email | Configure X (e.g. 7 days, 3 days, 1 day) |
+| Payment received | Borrower | Email | Confirmation of recorded repayment |
+| Loan overdue | Borrower + Manifi staff | Email | Day 1 overdue, Day 7, Day 30 escalation |
+| New loan approved | Borrower | Email | Confirmation of approval and disbursement |
+| Support ticket received | William (admin) + Manifi (submitter) | Email + Telegram | See Section 9 |
+| Subscription renewal due | Manifi admin | Email | See Section 9 |
+
+### Technical Approach
+
+- Use **Resend** for all transactional email (already integrated in NdalamaHub notificationService.js)
+- Reminder job: use a **cron job** (node-cron) running daily to check upcoming repayment dates and fire emails
+- All email templates must be mobile-friendly HTML
+- Zambian context: keep email copy plain, clear, and professional — avoid jargon
+
+### Reminder Schedule Logic
+
+```
+Daily cron at 08:00 CAT:
+  - Find all active loans with next_payment_date = today + 7 days → send 7-day reminder
+  - Find all active loans with next_payment_date = today + 3 days → send 3-day reminder
+  - Find all active loans with next_payment_date = today + 1 day  → send 1-day reminder
+  - Find all loans where next_payment_date < today and status = active → mark overdue, send alert
+```
+
+> Reminder intervals are configurable. Default above is a starting point — adjust based on Manifi feedback.
+
+---
+
+## 8. Phase 4 — Website × LMS Integration
+
+### Objective
+
+Connect the manifipay.com loan application form directly to NdalamaHub so that a completed web application creates a loan record in the system automatically. Target delivery: Month 3.
+
+### Interim Flow (Active from Month 1 — Phase 1)
+
+```
+Applicant fills form on manifipay.com
+        ↓
+POST to /api/loans/apply (NdalamaHub endpoint)
+        ↓
+Endpoint generates filled PDF application
+        ↓
+PDF emailed to Manifi staff (Resend)
+        ↓
+Applicant sees confirmation + reference number
+        ↓
+[No database record created yet]
+```
+
+### Full Integration Flow (Month 3)
+
+```
+Applicant fills form on manifipay.com
+        ↓
+POST to /api/loans/apply (same endpoint — expanded behaviour)
+        ↓
+Endpoint creates LoanApplication record in NdalamaHub DB (status: pending_review)
+        ↓
+Manifi staff notified via email — new application in system
+        ↓
+Applicant receives confirmation email with reference number
+        ↓
+PDF also generated and attached to the application record
+        ↓
+Manifi staff review and action in NdalamaHub dashboard
+```
+
+### Key Design Decision
+
+**The API endpoint is the same from day one.** In Month 1 it generates a PDF and sends email. In Month 3 it additionally writes to the database. This means:
+
+- No throwaway frontend code — the form posts to the same URL throughout
+- The endpoint's behaviour is extended, not replaced
+- CORS must be configured to allow POST requests from manifipay.com to the NdalamaHub API
+
+### Application Form Fields
+
+| Field | Required | Notes |
+|---|---|---|
+| Full Name | Yes | |
+| NRC Number | Yes | National Registration Card |
+| Phone Number | Yes | |
+| Email Address | No | Needed for automated comms |
+| Employment Status | Yes | Employed / Self-employed / Other |
+| Employer Name | If employed | |
+| Monthly Income | Yes | |
+| Loan Amount Requested | Yes | |
+| Loan Purpose | Yes | |
+| Preferred Repayment Term | Yes | In months |
+
+> Confirm final field list with Clement — these are standard Zambian micro-lender fields based on market practice.
+
+---
+
+## 9. Support & Subscription System
+
+### Support Ticket System
+
+Ported from Chama360. To be integrated into NdalamaHub before Manifi go-live.
+
+**How it works:**
+- Floating support button visible at all times within the NdalamaHub UI
+- Opens a drawer/modal with a support form (category, description, optional phone)
+- On submission:
+  - Ticket saved to `SupportRequest` collection in MongoDB
+  - William receives: Telegram message + email (via Resend)
+  - Manifi user receives: email confirmation with ticket reference number
+- Status transitions: `open → in_progress → resolved → closed`
+
+**Files already built (from Chama360 — port these):**
+- `notificationService.js` — Telegram + Resend dispatcher (best-effort, never fails ticket)
+- `supportController_jwt.js` — Express controller (JWT variant — use this for NdalamaHub)
+- `SupportRequest_model.js` — Mongoose schema
+- `SupportDrawer.jsx` — React drawer component (floating FAB trigger)
+
+**Integration checklist:**
+- [ ] Copy and adapt `SupportRequest_model.js` into NdalamaHub `/models/`
+- [ ] Copy and adapt `notificationService.js` into NdalamaHub `/services/`
+- [ ] Copy and adapt `supportController_jwt.js` into NdalamaHub `/controllers/`
+- [ ] Wire up routes: `POST /api/support/request`, `GET /api/support`, `PATCH /api/support/:id`
+- [ ] Add `SupportDrawer.jsx` to NdalamaHub frontend shell (always-visible FAB)
+- [ ] Set env vars: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `RESEND_API_KEY`, `ADMIN_EMAIL`
+- [ ] Test: submit ticket → confirm Telegram message fires → confirm email to William → confirm email to user
+- [ ] **Critical:** do NOT gate the support route behind trial/subscription middleware — expired users must still reach support
+
+### Subscription & Payment Flow
+
+The mechanism for monthly billing is manual-assisted (not automated Stripe-style billing).
+
+**How it works:**
+1. NdalamaHub sends Manifi admin a **subscription renewal reminder email** X days before the next payment is due
+2. Email contains a **payment link / call-to-action** directing them to pay via Mobile Money or bank transfer
+3. Manifi admin makes payment, then clicks **"I've Paid"** within the app
+4. This triggers:
+   - Email to William: "Manifi has submitted payment — please verify and activate"
+   - Telegram message to William: same
+5. William verifies payment received (MTN/Airtel confirmation or bank statement)
+6. William manually activates the Manifi account for another billing cycle in NdalamaHub admin
+7. Manifi admin receives confirmation email: account active for another month
+
+> **Note:** Full payment documentation (payment details, mobile money numbers, bank account) to be added to this document once provided by William.
+
+**Payment reminder schedule:**
+- 7 days before due date: first reminder email to Manifi admin
+- 3 days before due date: second reminder
+- Due date: final reminder + "your access will be suspended if payment is not received"
+- Grace period: TBD (recommend 3–5 days)
+
+---
+
+## 10. Delivery Timeline & Milestones
+
+| Month | Week | Target | Status |
+|---|---|---|---|
+| 0 | Now | Proposal accepted, contract signed, first LMS payment received | 🟡 In progress |
+| 0 | Now | Client brief obtained (brand, loan products, staff details) | ⬜ Not started |
+| 1 | Week 1–2 | Website design — wireframes / mockups shared with Clement | ⬜ Not started |
+| 1 | Week 2–3 | Website build — core pages, calculator, interim application form | ✅ Done |
+| 1 | Week 3–4 | NdalamaHub — support system port, subscription flow added | ⬜ Not started |
+| 1 | Week 4 | NdalamaHub — Manifi tenant configured, staff onboarded | ⬜ Not started |
+| 1 | End | **Milestone: Website live + LMS live** | ⬜ Not started |
+| 2 | Week 5–6 | Email notification system built and tested | ⬜ Not started |
+| 2 | Week 7 | Notifications deployed and live for Manifi | ⬜ Not started |
+| 2 | End | **Milestone: Email alerts active** | ⬜ Not started |
+| 3 | Week 9–10 | Website × LMS API integration built and tested | ⬜ Not started |
+| 3 | Week 11 | Full integration deployed | ⬜ Not started |
+| 3 | End | **Milestone: End-to-end integration live** | ⬜ Not started |
+| 3 | End | **Milestone: Contract review with Clement** | ⬜ Not started |
+
+**Status key:** ✅ Done · 🟡 In progress · ⬜ Not started · 🔴 Blocked
+
+> **Note on "Website build" row above:** frontend build is functionally complete — homepage, calculator, self-hosted fonts, favicon/OG meta assets, and the loan application modal are all built and verified (including a mobile Lighthouse performance pass). The loan application modal is built and verified, but submits against a mocked endpoint pending the real NdalamaHub `/api/loans/apply` route — this dependency is tracked in Section 12's Known Technical Gaps and is **not** resolved by this "Done" status. "Milestone: Website live + LMS live" below remains unstarted since it also requires the LMS half, which hasn't begun.
+
+---
+
+## 11. Decisions Log
+
+A running record of key decisions made during the project. Update this whenever a meaningful decision is taken.
+
+| Date | Decision | Rationale | Decided By |
+|---|---|---|---|
+| Jun 2026 | Use existing NdalamaHub (Option A) rather than building a new lite version | Avoids split codebase; Manifi's needs fit the existing MVP; features they need were already planned | William |
+| Jun 2026 | Start at ZMW 300/month, waive setup fee | Prioritise getting first paying LMS customer over maximising initial revenue; feedback > upfront profit | William |
+| Jun 2026 | 3-month minimum commitment, monthly billing | Protects Nexus's time investment in setup and onboarding while keeping barrier to entry low | William |
+| Jun 2026 | Manifi starts with new loans only — no historical data migration | Clean slate avoids data quality issues; manual data import is out of scope | William + Clement (agreed) |
+| Jun 2026 | Website API endpoint designed for both interim (PDF only) and full (DB write) flow from day one | Avoids throwaway code; same endpoint, expanding behaviour at Month 3 | William |
+| Jun 2026 | Website and LMS hosted on Nexus Coolify/Hetzner VPS; Manifi email on Hosting.com | Standard Nexus hosting architecture | William |
+| Jun 2026 | Website tech stack not locked — decision pending client brief on features and animation needs | Site quality is a Nexus showcase; stack should serve the design, not the other way around | William |
+| Jun 2026 | Website stack locked: vanilla HTML/CSS/JS, no build step, no framework | Existing Claude Design export was already clean semantic HTML with fluid `clamp()`-based CSS and one small progressive-enhancement script; adding a framework would cost performance to convert something that already works well. Matches "fast, lightweight" brief and fits evening-only build schedule with no tooling overhead. Supersedes the earlier "not locked" entry above. | William |
+| Jun 2026 | Public-facing brand name locked as "ManifiPay" (not "Manifi Investments") | Matches the manifipay.com domain, matches Clement's own company profile draft, and avoids dual-name confusion for borrowers. Manifi Investments Limited remains the legal entity name for contracts/invoicing; ManifiPay is the product/site brand. | William |
+| Jun 2026 | Loan application form built as an in-page modal (not a separate page), triggered from three entry points (header, calculator, apply CTA); calculator entry pre-fills loan amount | Avoids a page navigation/router on a no-build-step vanilla site; reuses existing single-page anchor pattern; calculator pre-fill removes redundant re-entry for users who already sized their loan | William |
+| Jun 2026 | Self-hosted Google Fonts (Bricolage Grotesque, Hanken Grotesk, Space Mono) locally as variable woff2 files; removed CDN `<link>` tags | Removes a render-blocking third-party request per UI_SPEC.md Section 3's recommendation; required for the mobile Lighthouse performance bar in CLAUDE.md | William |
+| Jun 2026 | Deferred script loading (`calculator.js`, `application-form.js`) to fix mobile Lighthouse Performance score (89 → 97) | Both scripts query a parsed DOM already; `defer` preserves execution timing while removing the render-blocking penalty under throttled mobile conditions | William |
+
+---
+
+## 12. Outstanding Items & Blockers
+
+Update this section continuously. Move items to the Decisions Log or Changelog once resolved.
+
+### Awaiting from Client (Clement)
+
+- [ ] Signed proposal / written acceptance
+- [ ] First LMS monthly payment (ZMW 300)
+- [ ] Manifi brand assets: logo, colours, any existing marketing material
+- [ ] Loan product details: product names, amounts, rates, terms, eligibility
+- [ ] Staff list for LMS access: names, emails, roles
+- [ ] Reference websites for design direction
+- [ ] Preferred go-live date for LMS
+- [ ] Confirmation of staff email address(es) to receive PDF loan applications (interim flow)
+
+### Awaiting from William
+
+- [ ] Payment details to add to subscription flow section (mobile money numbers, bank account)
+- [ ] Confirm manifipay.com domain registrar and DNS access
+- [ ] NdalamaHub Claude Code audit (run before go-live — see Section 6)
+- [ ] Decision on website tech stack (post client brief)
+
+### Known Technical Gaps (NdalamaHub — pre Manifi go-live)
+
+- [ ] Support ticket system not yet ported from Chama360
+- [ ] Subscription/payment reminder flow not yet built
+- [ ] Email notification cron job not yet built
+- [ ] Website × LMS API endpoint not yet created — frontend (loan application
+      modal) is built and calling `POST /api/loans/apply` with the correct
+      payload shape per Section 8, but the call has a mocked-success fallback
+      since the endpoint doesn't exist yet. Once live: (1) remove the mock
+      fallback in `application-form.js`, (2) switch the reference number from
+      client-generated to backend-returned.
+- [ ] CORS configuration for manifipay.com → NdalamaHub API not yet set
+- [ ] Accessibility pass deferred — Lighthouse Accessibility score is 90/100 on the homepage; three items flagged (missing `<main>` landmark, definition-list semantics, color-contrast) deliberately not fixed during the performance pass since color-contrast requires a UI_SPEC.md colour decision, not just a markup fix. Not blocking Phase 1 sign-off; revisit as a standalone task.
+
+---
+
+## 13. Changelog
+
+A running log of meaningful changes to this document and the project.
+
+| Date | Change | Author |
+|---|---|---|
+| Jun 2026 | Document created — initial structure and content from project planning session | William + Claude |
+| Jun 2026 | Website stack locked (vanilla HTML/CSS/JS) and brand name locked (ManifiPay) — added to Decisions Log. Brand identity established from scratch: colour palette (terracotta-rose `#C1554A`), full logo/SVG asset set, approved homepage design built in Claude Design and exported as production HTML/CSS. `CLAUDE.md` and `UI_SPEC.md` created as companion governing documents for the website build. | William + Claude |
+| Jun 2026 | Logo swap, real contact details, and dark-lockup SVG fix completed on the website. Loan application modal built — 3-step form, calculator pre-fill, live repayment preview, per-step validation, exit-progress warning, accessible focus/labels, mocked submit pending the NdalamaHub endpoint. Verified in-browser via Playwright; three CSS/JS bugs caught and fixed during verification (button visibility, preview visibility, prefill-recalc). | William + Claude |
+| Jun 2026 | Phase 1 (website) build completed: self-hosted fonts, favicon/meta assets including a generated Open Graph social preview image, and a mobile performance pass (Lighthouse Performance 89 → 97 via deferred script loading). Website build order in CLAUDE.md is now fully complete; remaining open items are the real NdalamaHub API endpoint (currently mocked) and a deferred accessibility pass. | William + Claude |
+
+---
+
+*This document is the single source of truth for the Manifi Build Project. All decisions, outstanding items, technical specs, and commercial details should be recorded here. When in doubt, update this document first.*

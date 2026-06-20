@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial homepage build (`index.html`, `styles.css`, `calculator.js`) — sticky header, hero, how-it-works, accepted collateral, loan calculator, apply CTA, footer.
 - `CLAUDE.md` — project orientation and build-order documentation for Claude Code.
 - `UI_SPEC.md` — design system reference (colour, typography, spacing, components, brand assets).
+- `MANIFI_PROJECT_MASTER.md` — full project master reference (commercial terms, infrastructure, phased timeline, LMS side of the engagement), added to the repo root. Sections 10–13 updated to reflect Phase 1 (website build) as functionally complete: build-order rows marked Done, font self-hosting and deferred-script decisions logged, accessibility-pass deferral and mocked-endpoint dependency flagged as open items.
 - `assets/brand/` — six ManifiPay logo/lockup SVGs (mark, mark-mono, and four lockup variants).
 - `docs/phases/` — placeholder for milestone/completion reports.
 - `docs/design-reference/` — design export screenshots for reference (`lockups.png`, `lockups2.png`, `logo.png`, `mark-small.png`, `mark-v2.png`, `marks.png`).
