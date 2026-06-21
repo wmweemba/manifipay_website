@@ -911,6 +911,20 @@ a { color: inherit; }
   gap: 10px;
 }
 
+/* ---- Submit error banner (Submit Sentinel request failed) ---- */
+.modal-submit-error {
+  background: rgba(193, 85, 74, 0.08);
+  border: 1px solid rgba(193, 85, 74, 0.35);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.modal-submit-error p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #1A1714;
+}
+
 /* ---- Form fields ---- */
 .form-step { border: none; padding: 0; margin: 0; }
 .form-step-title {

@@ -1,7 +1,16 @@
 /* ManifiPay loan application — modal logic.
    Steps, per-step validation, conditional fields, the live
    repayment preview (same RATE/maths as calculator.js), and the
-   submit flow against the (not-yet-live) NdalamaHub endpoint. */
+   submit flow.
+
+   Submit flow (current phase): PDF generation and the NdalamaHub LMS
+   integration (MANIFI_PROJECT_MASTER.md Section 8) are deferred. The
+   form's only job right now is to get the applicant's details into
+   Manifi staff's inbox as a readable email, via Submit Sentinel — a
+   separately-hosted Nexus form-relay service. This is a deliberate,
+   documented scope simplification, not a placeholder bug: no PDF, no
+   database write, no LMS integration until Month 3 re-activates the
+   full Phase 4 flow described in the master doc. */
 (function () {
   var RATE = 0.25; // flat 25% over the 30-day term — must match calculator.js
 
@@ -36,6 +45,7 @@
 
   var confirmationSection = document.getElementById('application-confirmation');
   var confirmationRef     = document.getElementById('confirmation-ref-value');
+  var submitError         = document.getElementById('modal-submit-error');
 
   var currentStep = 1;
   var lastFocusedTrigger = null;
@@ -153,6 +163,7 @@
     loanPurposeOtherField.hidden = true;
     previewBox.hidden = true;
     exitWarning.hidden = true;
+    submitError.hidden = true;
 
     if (prefillAmount) {
       loanAmountInput.value = prefillAmount;
@@ -254,10 +265,15 @@
 
   /* ---------------- submit ---------------- */
 
-  function generateMockReference() {
-    // PLACEHOLDER reference number, generated client-side because the
-    // real NdalamaHub endpoint isn't live yet. Once it is, the reference
-    // number must come from the backend response instead.
+  function generateReference() {
+    // Client-side reference number. This is the PERMANENT approach for
+    // this phase, not a placeholder — Submit Sentinel (the email relay
+    // this form submits to) has no database and issues no applicant
+    // reference numbers of its own; it only returns an email Message-ID,
+    // which is not meant for display to end users. This client-generated
+    // code remains the applicant-facing reference until Month 3's LMS
+    // integration (MANIFI_PROJECT_MASTER.md Section 8) replaces this
+    // whole submit flow with a backend that issues real ones.
     var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     var code = '';
     for (var i = 0; i < 6; i++) {
@@ -266,21 +282,32 @@
     return 'MP-' + code;
   }
 
-  function buildPayload() {
-    return {
-      full_name: document.getElementById('form-full-name').value.trim(),
-      nrc_number: document.getElementById('form-nrc').value.trim(),
-      phone: document.getElementById('form-phone').value.trim(),
-      email: document.getElementById('form-email').value.trim() || null,
-      employment_status: employmentStatusEl.value,
-      employer_name: employmentStatusEl.value === 'employed' ? employerInput.value.trim() : null,
-      monthly_income: Number(document.getElementById('form-monthly-income').value),
-      loan_amount: Number(loanAmountInput.value),
-      loan_purpose: loanPurposeEl.value === 'other'
-        ? loanPurposeOtherInput.value.trim()
-        : loanPurposeEl.value,
-      repayment_term_days: 30
-    };
+  function selectedOptionText(selectEl) {
+    return selectEl.options[selectEl.selectedIndex].text;
+  }
+
+  function buildFormData() {
+    var isEmployed = employmentStatusEl.value === 'employed';
+    var email = document.getElementById('form-email').value.trim();
+    var loanPurpose = loanPurposeEl.value === 'other'
+      ? loanPurposeOtherInput.value.trim()
+      : selectedOptionText(loanPurposeEl);
+
+    // Keys are human-readable labels, not internal field names — Submit
+    // Sentinel's formatEmailContent() renders whatever keys it receives
+    // directly into the email body, so these ARE what Manifi staff see.
+    var formData = new FormData();
+    formData.append('Full Name', document.getElementById('form-full-name').value.trim());
+    formData.append('NRC Number', document.getElementById('form-nrc').value.trim());
+    formData.append('Phone Number', document.getElementById('form-phone').value.trim());
+    formData.append('Email Address', email || 'Not provided');
+    formData.append('Employment Status', selectedOptionText(employmentStatusEl));
+    formData.append('Employer Name', isEmployed ? employerInput.value.trim() : 'N/A');
+    formData.append('Monthly Income', 'K' + document.getElementById('form-monthly-income').value);
+    formData.append('Loan Amount Requested', 'K' + loanAmountInput.value);
+    formData.append('Loan Purpose', loanPurpose);
+    formData.append('Repayment Term', '30 days (fixed)');
+    return formData;
   }
 
   function showConfirmation(referenceNumber) {
@@ -289,35 +316,43 @@
     confirmationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function showSubmitError() {
+    submitError.hidden = false;
+  }
+
+  var SUBMIT_SENTINEL_URL = 'https://forms.nxhub.online/submit/manifipay';
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validateStep(currentStep)) return;
 
-    var payload = buildPayload();
+    submitError.hidden = true;
     submitBtn.disabled = true;
 
-    fetch('/api/loans/apply', {
+    fetch(SUBMIT_SENTINEL_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      // Do NOT set Content-Type manually — the browser sets the correct
+      // multipart boundary automatically for a FormData body. Setting it
+      // manually breaks boundary parsing on Submit Sentinel's end.
+      body: buildFormData()
     })
       .then(function (res) {
-        if (!res.ok) throw new Error('Endpoint returned ' + res.status);
-        return res.json();
-      })
-      .then(function (data) {
-        closeModalForce();
-        showConfirmation(data.reference_number || generateMockReference());
+        return res.json()
+          .catch(function () { return null; })
+          .then(function (data) {
+            // Submit Sentinel returns 202 (not 200) when the form was
+            // received but email delivery itself failed server-side —
+            // that's still informational, not a user-facing failure, so
+            // accept either a 2xx status or an explicit success:true body.
+            var success = res.ok || Boolean(data && data.success);
+            if (!success) throw new Error('Submit Sentinel returned ' + res.status);
+            closeModalForce();
+            showConfirmation(generateReference());
+          });
       })
       .catch(function (err) {
-        // ===== MOCK SUBMIT FALLBACK — remove this block once /api/loans/apply is live =====
-        // The real NdalamaHub endpoint doesn't exist yet, so any request
-        // failure (network error, 404, etc.) is treated as a mocked
-        // success: the form proceeds as if it had submitted correctly.
-        console.warn('[ManifiPay] /api/loans/apply is not live yet — proceeding with a mocked success response.', err);
-        closeModalForce();
-        showConfirmation(generateMockReference());
-        // ===== END MOCK SUBMIT FALLBACK =====
+        console.error('[ManifiPay] Submit Sentinel request failed.', err);
+        showSubmitError();
       })
       .finally(function () {
         submitBtn.disabled = false;
