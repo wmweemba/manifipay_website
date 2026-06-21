@@ -462,7 +462,7 @@ The mechanism for monthly billing is manual-assisted (not automated Stripe-style
 
 **Status key:** ✅ Done · 🟡 In progress · ⬜ Not started · 🔴 Blocked
 
-> **Note on "Website build" row above:** frontend build is functionally complete — homepage, calculator, self-hosted fonts, favicon/OG meta assets, and the loan application modal are all built and verified (including a mobile Lighthouse performance pass). The loan application modal is built and verified, but submits against a mocked endpoint pending the real NdalamaHub `/api/loans/apply` route — this dependency is tracked in Section 12's Known Technical Gaps and is **not** resolved by this "Done" status. "Milestone: Website live + LMS live" below remains unstarted since it also requires the LMS half, which hasn't begun.
+> **Note on "Website build" row above:** frontend build is functionally complete — homepage, calculator, self-hosted fonts, favicon/OG meta assets, and the loan application modal are all built and verified (including a mobile Lighthouse performance pass). The NdalamaHub API integration (Section 8) is deferred to a later stage — it is not built, mocked, or in progress. For now, loan applications are sent directly to Manifi (ManifiPay) staff via email, using Submit Sentinel; this is the live interim flow, not a placeholder. This dependency is tracked in Section 12's Known Technical Gaps and is **not** resolved by this "Done" status. "Milestone: Website live + LMS live" below remains unstarted since it also requires the LMS half, which hasn't begun.
 
 ---
 
@@ -484,6 +484,10 @@ A running record of key decisions made during the project. Update this whenever 
 | Jun 2026 | Loan application form built as an in-page modal (not a separate page), triggered from three entry points (header, calculator, apply CTA); calculator entry pre-fills loan amount | Avoids a page navigation/router on a no-build-step vanilla site; reuses existing single-page anchor pattern; calculator pre-fill removes redundant re-entry for users who already sized their loan | William |
 | Jun 2026 | Self-hosted Google Fonts (Bricolage Grotesque, Hanken Grotesk, Space Mono) locally as variable woff2 files; removed CDN `<link>` tags | Removes a render-blocking third-party request per UI_SPEC.md Section 3's recommendation; required for the mobile Lighthouse performance bar in CLAUDE.md | William |
 | Jun 2026 | Deferred script loading (`calculator.js`, `application-form.js`) to fix mobile Lighthouse Performance score (89 → 97) | Both scripts query a parsed DOM already; `defer` preserves execution timing while removing the render-blocking penalty under throttled mobile conditions | William |
+| Jun 2026 | PDF generation for loan applications deferred; interim flow simplified to email-only notification via Submit Sentinel, bypassing the NdalamaHub `/api/loans/apply` endpoint entirely for now | Submit Sentinel has no PDF generation capability and building it would meaningfully delay shipping; an email with all applicant fields gives Manifi staff everything needed to act, without the added complexity. Ships faster, full PDF/LMS integration still arrives at Month 3 per the original phased plan | William |
+| Jun 2026 | Removed the NdalamaHub `/api/loans/apply` call from `application-form.js` entirely (not commented out) rather than parking it inactive | Cleanest file state; the original spec is preserved in this document and in git history, so nothing is lost — re-implementing at Month 3 is a fresh, deliberate build against the (by-then) real endpoint, not a resurrection of dead code | William |
+| Jun 2026 | Loan application modal submits via Submit Sentinel (`https://forms.nxhub.online/submit/manifipay`) as `multipart/form-data`, with human-readable field labels as FormData keys | Submit Sentinel already handles multi-tenant CORS, rate limiting, and Resend-based email delivery; reusing it avoided building a parallel notification system. Field labels (not raw HTML values) are used as both keys and values so Manifi staff see plain English in their inbox, not internal form codes | William |
+| Jun 2026 | Submit Sentinel email deliverability fixed: added DMARC record, added plain-text MIME alongside HTML, added `SMTP_REPLY_TO`, and disabled Resend Open/Click tracking on mynexusgroup.com | Test emails to info@manifipay.com were landing in spam. Raw header inspection traced ~100% of the spam score to Resend's click-tracking redirect domain (resend-clicks-a.com) being listed on the invaluement ivmURI blocklist — not a DKIM/DMARC/SPF issue, those were already correct. Disabling tracking in the Resend dashboard was the actual fix; the DMARC/text-part changes were good practice but not the root cause. Documented in Submit Sentinel's own README for reuse on future client domains | William |
 
 ---
 
@@ -508,18 +512,23 @@ Update this section continuously. Move items to the Decisions Log or Changelog o
 - [ ] Confirm manifipay.com domain registrar and DNS access
 - [ ] NdalamaHub Claude Code audit (run before go-live — see Section 6)
 - [ ] Decision on website tech stack (post client brief)
+- [ ] Remove temporary staging origin before go-live: `https://manifipay.nxhub.online` is currently in Submit Sentinel's `manifipay` client `allowedOrigins` (added for pre-launch testing). Must be removed once `manifipay.com` is the live domain — do not leave both origins active in production indefinitely.
 
 ### Known Technical Gaps (NdalamaHub — pre Manifi go-live)
 
 - [ ] Support ticket system not yet ported from Chama360
 - [ ] Subscription/payment reminder flow not yet built
 - [ ] Email notification cron job not yet built
-- [ ] Website × LMS API endpoint not yet created — frontend (loan application
-      modal) is built and calling `POST /api/loans/apply` with the correct
-      payload shape per Section 8, but the call has a mocked-success fallback
-      since the endpoint doesn't exist yet. Once live: (1) remove the mock
-      fallback in `application-form.js`, (2) switch the reference number from
-      client-generated to backend-returned.
+- [ ] Website × LMS API endpoint not yet created. The original interim
+      approach (frontend POSTing to a not-yet-live NdalamaHub endpoint
+      with a mocked success fallback) was replaced: the application
+      modal now submits directly to Submit Sentinel for email-only
+      notification to Manifi staff (see Decisions Log). The NdalamaHub
+      integration described in Section 8 is deferred, not
+      built-and-mocked — when Month 3 LMS integration begins, this
+      needs a fresh implementation against the real endpoint, not a
+      re-activation of removed code (it was deleted, not commented
+      out, per the Decisions Log entry above).
 - [ ] CORS configuration for manifipay.com → NdalamaHub API not yet set
 - [ ] Accessibility pass deferred — Lighthouse Accessibility score is 90/100 on the homepage; three items flagged (missing `<main>` landmark, definition-list semantics, color-contrast) deliberately not fixed during the performance pass since color-contrast requires a UI_SPEC.md colour decision, not just a markup fix. Not blocking Phase 1 sign-off; revisit as a standalone task.
 
@@ -535,6 +544,7 @@ A running log of meaningful changes to this document and the project.
 | Jun 2026 | Website stack locked (vanilla HTML/CSS/JS) and brand name locked (ManifiPay) — added to Decisions Log. Brand identity established from scratch: colour palette (terracotta-rose `#C1554A`), full logo/SVG asset set, approved homepage design built in Claude Design and exported as production HTML/CSS. `CLAUDE.md` and `UI_SPEC.md` created as companion governing documents for the website build. | William + Claude |
 | Jun 2026 | Logo swap, real contact details, and dark-lockup SVG fix completed on the website. Loan application modal built — 3-step form, calculator pre-fill, live repayment preview, per-step validation, exit-progress warning, accessible focus/labels, mocked submit pending the NdalamaHub endpoint. Verified in-browser via Playwright; three CSS/JS bugs caught and fixed during verification (button visibility, preview visibility, prefill-recalc). | William + Claude |
 | Jun 2026 | Phase 1 (website) build completed: self-hosted fonts, favicon/meta assets including a generated Open Graph social preview image, and a mobile performance pass (Lighthouse Performance 89 → 97 via deferred script loading). Website build order in CLAUDE.md is now fully complete; remaining open items are the real NdalamaHub API endpoint (currently mocked) and a deferred accessibility pass. | William + Claude |
+| Jun 2026 | Loan application modal connected to live email notifications: PDF generation deferred, NdalamaHub endpoint call removed, modal now submits to Submit Sentinel (forms.nxhub.online) for email delivery to info@manifipay.com. End-to-end tested successfully from the live staging site (manifipay.nxhub.online). Resolved a spam-foldering issue in Submit Sentinel along the way (Resend click-tracking redirect domain was blocklisted) — documented in Submit Sentinel's own README/changelog for reuse on future client domains. | William + Claude |
 
 ---
 
