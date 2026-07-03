@@ -288,7 +288,6 @@
 
   function buildFormData() {
     var isEmployed = employmentStatusEl.value === 'employed';
-    var email = document.getElementById('form-email').value.trim();
     var loanPurpose = loanPurposeEl.value === 'other'
       ? loanPurposeOtherInput.value.trim()
       : selectedOptionText(loanPurposeEl);
@@ -300,10 +299,13 @@
     formData.append('Full Name', document.getElementById('form-full-name').value.trim());
     formData.append('NRC Number', document.getElementById('form-nrc').value.trim());
     formData.append('Phone Number', document.getElementById('form-phone').value.trim());
-    formData.append('Email Address', email || 'Not provided');
+    formData.append('Email Address', document.getElementById('form-email').value.trim());
+    formData.append('Residential Address', document.getElementById('form-address').value.trim());
     formData.append('Employment Status', selectedOptionText(employmentStatusEl));
     formData.append('Employer Name', isEmployed ? employerInput.value.trim() : 'N/A');
     formData.append('Monthly Income', 'K' + document.getElementById('form-monthly-income').value);
+    formData.append('Collateral Category', selectedOptionText(document.getElementById('form-collateral-type')));
+    formData.append('Collateral Description', document.getElementById('form-collateral-description').value.trim());
     formData.append('Loan Amount Requested', 'K' + loanAmountInput.value);
     formData.append('Loan Purpose', loanPurpose);
     formData.append('Repayment Term', '30 days (fixed)');

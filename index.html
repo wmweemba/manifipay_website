@@ -319,8 +319,13 @@
           </div>
 
           <div class="form-field">
-            <label for="form-email">Email (optional)</label>
-            <input type="email" id="form-email" name="email" autocomplete="email">
+            <label for="form-email">Email</label>
+            <input type="email" id="form-email" name="email" autocomplete="email" required>
+          </div>
+
+          <div class="form-field">
+            <label for="form-address">Residential address</label>
+            <input type="text" id="form-address" name="residential_address" autocomplete="street-address" required>
           </div>
         </fieldset>
 
@@ -350,6 +355,23 @@
 
         <fieldset class="form-step" data-step="3" hidden>
           <legend class="form-step-title">Loan details</legend>
+
+          <div class="form-field">
+            <label for="form-collateral-type">Collateral category</label>
+            <select id="form-collateral-type" name="collateral_type" required>
+              <option value="" disabled selected>Select one</option>
+              <option value="vehicle">Vehicle</option>
+              <option value="land_title">Land &amp; title deeds</option>
+              <option value="electronics">Electronics</option>
+              <option value="jewelry">Jewelry</option>
+              <option value="business_equipment">Business equipment</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="form-collateral-description">Describe your collateral</label>
+            <input type="text" id="form-collateral-description" name="collateral_description" placeholder="e.g. 2015 Toyota Vitz, blue, registration ABC 1234" required>
+          </div>
 
           <div class="form-field">
             <label for="form-loan-amount">Loan amount requested (K)</label>
