@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- SEO / AI search visibility pass (per `online-visibility` skill): added `robots.txt` (allows Googlebot, Bingbot, and AI crawlers — GPTBot, ClaudeBot, PerplexityBot, GoogleOther, Amazonbot, Applebot — with a `Sitemap:` directive), `sitemap.xml` (single-URL, anchor-based one-page site), and `llms.txt` (plain-English summary of the product, collateral categories, loan terms, and contact info for AI systems).
+- Added `<link rel="canonical">` and Schema.org `FinancialService` JSON-LD structured data to `index.html` (name, url, telephone, email, address, areaServed, opening hours) to support rich results and local/AI search.
+- Added the business phone number (`+260 974 579 311`, already used elsewhere on the page) to the footer "Visit us" column as a `tel:` link, for NAP (name/address/phone) consistency with the new structured data.
+
 ### Fixed
 - Replaced the placeholder `.brand-mark` "M" text in the header and footer with the real inlined `ManifiPay-mark.svg` (CLAUDE.md's outstanding logo-swap item).
 - Removed a conflicting `background`/`box-shadow` on `.brand-mark` (`styles.css`) that matched the mark SVG's own fill colour and would have rendered the logo invisible.

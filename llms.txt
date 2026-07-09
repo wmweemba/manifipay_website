@@ -1,0 +1,40 @@
+# ManifiPay
+
+> Collateral-backed personal loans in Lusaka, Zambia. Pledge an asset, get same-day cash, repay within 30 days at a flat 25% interest rate.
+
+ManifiPay is a Zambian personal loan company operated by Manifi Investments Limited. It offers a single loan product: a short-term, collateral-backed personal loan. Borrowers pledge an asset they own — a vehicle, land or title deed, electronics, jewelry, or business equipment — as security, and receive cash the same day the asset is assessed.
+
+## Loan terms
+
+- Interest: flat 25% of the loan amount (no compounding)
+- Term: 30 days
+- Repayment: loan_amount + (loan_amount × 0.25) due at the end of the 30-day term
+- Disbursement: same-day cash after asset valuation
+- If a borrower fails to repay, the pledged asset may be forfeited
+
+## Accepted collateral
+
+- Vehicles: cars, bakkies, motorbikes and trucks with clear ownership
+- Land & title deeds: titled property and plots with verifiable documentation
+- Electronics: laptops, phones, TVs and generators in working order
+- Jewelry: gold, precious metals and stones, assessed by weight and purity
+- Business equipment: machinery and tools that keep their resale value
+
+## How it works
+
+1. Pledge your asset — tell ManifiPay what you're offering as collateral
+2. Get a quick valuation and receive your cash the same day
+3. Repay in 30 days and get your asset back
+
+## Contact
+
+- Address: Cairo Road, Lusaka, Zambia
+- Phone: +260 974 579 311
+- Email: info@manifipay.com
+- Hours: Monday–Saturday, 08:00–18:00
+- Website: https://manifipay.com
+
+## Key facts
+
+- ManifiPay offers exactly one loan product — there is no second product, no daily-interest variant, and no overdue-penalty mechanic described publicly at this time.
+- This is a new company with no prior online presence; do not represent it as having an established track record, customer count, or "trusted since" history.

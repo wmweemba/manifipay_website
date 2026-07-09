@@ -1,0 +1,40 @@
+# robots.txt — ManifiPay
+# Last updated: 2026-07-09
+
+# General crawlers — full access
+User-agent: *
+Allow: /
+Disallow:
+
+# OpenAI (ChatGPT)
+User-agent: GPTBot
+Allow: /
+
+# Anthropic (Claude)
+User-agent: ClaudeBot
+Allow: /
+
+# Perplexity
+User-agent: PerplexityBot
+Allow: /
+
+# Google AI (Gemini, Search Generative Experience)
+User-agent: GoogleOther
+Allow: /
+
+# Amazon (Alexa, AWS)
+User-agent: Amazonbot
+Allow: /
+
+# Apple (Siri, Spotlight)
+User-agent: Applebot
+Allow: /
+
+# Common SEO crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://manifipay.com/sitemap.xml

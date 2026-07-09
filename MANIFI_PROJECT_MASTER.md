@@ -512,7 +512,7 @@ Update this section continuously. Move items to the Decisions Log or Changelog o
 - [ ] Confirm manifipay.com domain registrar and DNS access
 - [ ] NdalamaHub Claude Code audit (run before go-live — see Section 6)
 - [ ] Decision on website tech stack (post client brief)
-- [ ] Remove temporary staging origin before go-live: `https://manifipay.nxhub.online` is currently in Submit Sentinel's `manifipay` client `allowedOrigins` (added for pre-launch testing). Must be removed once `manifipay.com` is the live domain — do not leave both origins active in production indefinitely.
+- [ ] Remove temporary staging origin now that go-live has happened: `https://manifipay.nxhub.online` is still in Submit Sentinel's `manifipay` client `allowedOrigins` (added for pre-launch testing). The site has migrated to the live domain `manifipay.com` — do not leave both origins active in production indefinitely.
 
 ### Known Technical Gaps (NdalamaHub — pre Manifi go-live)
 
@@ -545,6 +545,7 @@ A running log of meaningful changes to this document and the project.
 | Jun 2026 | Logo swap, real contact details, and dark-lockup SVG fix completed on the website. Loan application modal built — 3-step form, calculator pre-fill, live repayment preview, per-step validation, exit-progress warning, accessible focus/labels, mocked submit pending the NdalamaHub endpoint. Verified in-browser via Playwright; three CSS/JS bugs caught and fixed during verification (button visibility, preview visibility, prefill-recalc). | William + Claude |
 | Jun 2026 | Phase 1 (website) build completed: self-hosted fonts, favicon/meta assets including a generated Open Graph social preview image, and a mobile performance pass (Lighthouse Performance 89 → 97 via deferred script loading). Website build order in CLAUDE.md is now fully complete; remaining open items are the real NdalamaHub API endpoint (currently mocked) and a deferred accessibility pass. | William + Claude |
 | Jun 2026 | Loan application modal connected to live email notifications: PDF generation deferred, NdalamaHub endpoint call removed, modal now submits to Submit Sentinel (forms.nxhub.online) for email delivery to info@manifipay.com. End-to-end tested successfully from the live staging site (manifipay.nxhub.online). Resolved a spam-foldering issue in Submit Sentinel along the way (Resend click-tracking redirect domain was blocklisted) — documented in Submit Sentinel's own README/changelog for reuse on future client domains. | William + Claude |
+| Jul 2026 | Site officially migrated from the temporary staging domain (`manifipay.nxhub.online`) to the live domain `manifipay.com`. Staging origin still needs removing from Submit Sentinel's `allowedOrigins` (see Awaiting from William, Section 12). | William + Claude |
 
 ---
 
