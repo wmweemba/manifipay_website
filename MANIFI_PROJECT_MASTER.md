@@ -320,9 +320,11 @@ Daily cron at 08:00 CAT:
 
 ## 8. Phase 4 — Website × LMS Integration
 
+> **⚠ Superseded in part — status update 2026-07-22.** The integration is **pulled forward from Month 3 into the launch build** (LMS demo succeeded 2026-07-21; launch target 1 Aug). The design below is revised by the LMS repo's locked decisions (`ndalamahub_lms_app/docs/DECISIONS.md`, "Manifi launch decisions (2026-07-22)" — authoritative): the endpoint is a **public intake API** (`POST /api/public/<slug>/applications`) creating a reviewable **prospect record** (no User/Loan until Manifi staff approve — Manifi lends direct-to-consumer, so approval converts the prospect into a customer account + pending loan + collateral record); the interim-PDF mode is **dropped** (the LMS record is the artifact; system-generated documents are a post-launch enhancement); the authoritative field contract will live at `ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md` (created by LMS Phase 22); the website-side implementation plan is this repo's `docs/LMS_INTEGRATION_PLAN.md`. The flow diagrams and "same endpoint from day one" rationale below are kept for history but no longer describe the build.
+
 ### Objective
 
-Connect the manifipay.com loan application form directly to NdalamaHub so that a completed web application creates a loan record in the system automatically. Target delivery: Month 3.
+Connect the manifipay.com loan application form directly to NdalamaHub so that a completed web application creates a loan record in the system automatically. ~~Target delivery: Month 3.~~ **Revised: delivered with the LMS launch build (phases 22 + website swap), targeting the 1 Aug 2026 launch window.**
 
 ### Interim Flow (Active from Month 1 — Phase 1)
 
@@ -488,6 +490,9 @@ A running record of key decisions made during the project. Update this whenever 
 | Jun 2026 | Removed the NdalamaHub `/api/loans/apply` call from `application-form.js` entirely (not commented out) rather than parking it inactive | Cleanest file state; the original spec is preserved in this document and in git history, so nothing is lost — re-implementing at Month 3 is a fresh, deliberate build against the (by-then) real endpoint, not a resurrection of dead code | William |
 | Jun 2026 | Loan application modal submits via Submit Sentinel (`https://forms.nxhub.online/submit/manifipay`) as `multipart/form-data`, with human-readable field labels as FormData keys | Submit Sentinel already handles multi-tenant CORS, rate limiting, and Resend-based email delivery; reusing it avoided building a parallel notification system. Field labels (not raw HTML values) are used as both keys and values so Manifi staff see plain English in their inbox, not internal form codes | William |
 | Jun 2026 | Submit Sentinel email deliverability fixed: added DMARC record, added plain-text MIME alongside HTML, added `SMTP_REPLY_TO`, and disabled Resend Open/Click tracking on mynexusgroup.com | Test emails to info@manifipay.com were landing in spam. Raw header inspection traced ~100% of the spam score to Resend's click-tracking redirect domain (resend-clicks-a.com) being listed on the invaluement ivmURI blocklist — not a DKIM/DMARC/SPF issue, those were already correct. Disabling tracking in the Resend dashboard was the actual fix; the DMARC/text-part changes were good practice but not the root cause. Documented in Submit Sentinel's own README for reuse on future client domains | William |
+| 2026-07-21 | NdalamaHub demo delivered to Clement — successful; Manifi confirmed as launch client, target 1 Aug 2026 (William holds +1–3 weeks flex) | Full UI rebuild (LMS phases 12–17) landed before the demo; Clement approved and surfaced his real operating requirements on the call | William + Clement |
+| 2026-07-22 | LMS launch scope locked (LMS repo `docs/DECISIONS.md` "Manifi launch decisions" — authoritative; phase docs 19–26): Manifi operates **direct-to-consumer** (no employer/MOU layer, configured not forked), NRC-first borrower identity (email optional), Clement's confirmed **rollover** default mechanic (14-day grace, then outstanding capitalizes at 25% per new 30-day term anchored to the prior due date), collateral with verification-blocks-approval + letter-of-sale-blocks-disbursement, public website intake with staff review (supersedes this doc's §8 Month-3 design), auth migration to server-side sessions, production on Coolify with a fresh DB | Demo call requirements from Clement + William's planning session with the LMS planning agent | William + Clement |
+| 2026-07-22 | Website×LMS integration pulled forward from Month 3 into the launch build; interim-PDF mode dropped entirely; website-side change scoped as a Sentinel→intake-API submit swap per `docs/LMS_INTEGRATION_PLAN.md` (gated on LMS Phase 22) | Launch needs the funnel live; the prospect-record design removes the PDF step's reason to exist; keeping the website change small preserves the locked vanilla/no-build stack | William |
 
 ---
 
@@ -516,20 +521,13 @@ Update this section continuously. Move items to the Decisions Log or Changelog o
 
 ### Known Technical Gaps (NdalamaHub — pre Manifi go-live)
 
-- [ ] Support ticket system not yet ported from Chama360
-- [ ] Subscription/payment reminder flow not yet built
-- [ ] Email notification cron job not yet built
-- [ ] Website × LMS API endpoint not yet created. The original interim
-      approach (frontend POSTing to a not-yet-live NdalamaHub endpoint
-      with a mocked success fallback) was replaced: the application
-      modal now submits directly to Submit Sentinel for email-only
-      notification to Manifi staff (see Decisions Log). The NdalamaHub
-      integration described in Section 8 is deferred, not
-      built-and-mocked — when Month 3 LMS integration begins, this
-      needs a fresh implementation against the real endpoint, not a
-      re-activation of removed code (it was deleted, not commented
-      out, per the Decisions Log entry above).
-- [ ] CORS configuration for manifipay.com → NdalamaHub API not yet set
+> **Status update 2026-07-22:** the LMS caught up and passed this list long ago — support tickets (LMS Phase 08), email notifications + reminder crons (Phase 09), and subscription gating (Phase 10) are all built, tested, and were demonstrated in the successful 2026-07-21 demo. The LMS repo's `CLAUDE.md` is the authoritative state doc. What genuinely remains is the launch build (LMS phases 19–26): direct-lending config, rollover engine, collateral, the public intake API, auth sessions migration, and Coolify production.
+
+- [x] Support ticket system — built (LMS Phase 08), incl. owner alerts (Phase 11)
+- [x] Subscription/trial gating + reminder flow — built (LMS Phase 10)
+- [x] Email notification crons — built (LMS Phase 09; Resend)
+- [ ] Website × LMS intake endpoint — **now in the launch build** (LMS Phase 22 creates it plus the field contract; website-side swap per this repo's `docs/LMS_INTEGRATION_PLAN.md`). The Sentinel email flow remains live until that swap.
+- [ ] CORS for manifipay.com → NdalamaHub intake — lands with LMS Phase 22 (per-route, pinned to the site origin)
 - [ ] Accessibility pass deferred — Lighthouse Accessibility score is 90/100 on the homepage; three items flagged (missing `<main>` landmark, definition-list semantics, color-contrast) deliberately not fixed during the performance pass since color-contrast requires a UI_SPEC.md colour decision, not just a markup fix. Not blocking Phase 1 sign-off; revisit as a standalone task.
 
 ---
@@ -546,6 +544,7 @@ A running log of meaningful changes to this document and the project.
 | Jun 2026 | Phase 1 (website) build completed: self-hosted fonts, favicon/meta assets including a generated Open Graph social preview image, and a mobile performance pass (Lighthouse Performance 89 → 97 via deferred script loading). Website build order in CLAUDE.md is now fully complete; remaining open items are the real NdalamaHub API endpoint (currently mocked) and a deferred accessibility pass. | William + Claude |
 | Jun 2026 | Loan application modal connected to live email notifications: PDF generation deferred, NdalamaHub endpoint call removed, modal now submits to Submit Sentinel (forms.nxhub.online) for email delivery to info@manifipay.com. End-to-end tested successfully from the live staging site (manifipay.nxhub.online). Resolved a spam-foldering issue in Submit Sentinel along the way (Resend click-tracking redirect domain was blocklisted) — documented in Submit Sentinel's own README/changelog for reuse on future client domains. | William + Claude |
 | Jul 2026 | Site officially migrated from the temporary staging domain (`manifipay.nxhub.online`) to the live domain `manifipay.com`. Staging origin still needs removing from Submit Sentinel's `allowedOrigins` (see Awaiting from William, Section 12). | William + Claude |
+| 2026-07-22 | Post-demo update sweep: NdalamaHub demo succeeded (2026-07-21), Manifi confirmed for a ~1 Aug launch. Launch scope and Clement's operating requirements (direct lending, NRC identity, rollover mechanic, collateral rules) recorded in the Decisions Log; §8's Month-3 integration design marked superseded (pulled forward, prospect-record model, PDF dropped); §12 LMS gaps corrected (tickets/email/subscriptions built long since). New `docs/LMS_INTEGRATION_PLAN.md` added as the gated website-side implementation plan; `NDALAMAHUB_MANIFI_ROADMAP.md` rewritten to current reality; `CLAUDE.md` Phase-1 section marked complete with the integration gate documented. | William + Claude |
 
 ---
 

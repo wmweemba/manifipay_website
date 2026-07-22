@@ -57,20 +57,19 @@ This is a structured, not flat, repo. Brand assets and documentation each have t
 
 `index.html` currently contains, in order: sticky header, hero (with a sample "loan ticket" card), how-it-works (3 steps), accepted collateral (5 categories), loan calculator (live slider, flat 25% logic), apply CTA (3-step explainer + button), footer.
 
-This homepage content and structure is **approved and locked**. Don't restructure or rewrite it — extend around it. The one known outstanding fix:
+This homepage content and structure is **approved and locked**. Don't restructure or rewrite it — extend around it.
 
-- [ ] **Swap the placeholder logo.** Header and footer currently use a plain `.brand-mark` div with the text "M" as a stand-in. Replace with the real `assets/brand/ManifiPay-mark.svg` (inline `<svg>` or `<img>`, matching the existing `.brand-mark` sizing in `styles.css`).
+## Phase 1 build — ✅ complete (status updated 2026-07-22)
 
-## Build order (Phase 1 — website, per the master doc)
+The original build-order list is done and shipped: logo swap, the loan application modal (all fields incl. NRC and collateral type/description), self-hosted fonts, favicon/meta assets, SEO/AI-visibility files, and the mobile Lighthouse performance pass (89 → 97). The site is **live at manifipay.com**. Loan applications currently submit via **Submit Sentinel** (email to Manifi staff) — the documented interim flow; the note at the top of `application-form.js` describes it.
 
-This repo covers the **website only**. The LMS (NdalamaHub) deployment, email notifications, and full website↔LMS integration are separate phases handled elsewhere — see `MANIFI_PROJECT_MASTER.md` Sections 6–8. Within the website itself, in order:
+## The one upcoming change: LMS integration (gated — do not start early)
 
-1. **Logo swap** (above) — small, do this first.
-2. **Loan application form.** Not yet built. Fields per `MANIFI_PROJECT_MASTER.md` Section 8: full name, NRC number, phone, email (optional), employment status, employer name (if employed), monthly income, loan amount requested, loan purpose, preferred repayment term. Follow `UI_SPEC.md` Section 5 component patterns for form styling — no existing form pattern exists yet in the CSS, so this is the first new component; keep it visually consistent with the established card/input language (cream surfaces, ink text, accent-coloured focus/active states) rather than inventing a new visual language.
-3. **Interim submit behaviour (Month 1–2).** Per the master doc's Phase 4 spec: form POSTs to the NdalamaHub API endpoint (`/api/loans/apply`) from day one. In this interim period the endpoint generates a PDF and emails it to Manifi staff — no database write yet, no applicant-facing account. The frontend code should be written to **not care** which behaviour mode the backend is in — same endpoint, same POST shape, throughout. Do not write interim-only frontend logic that needs to be replaced in Month 3.
-4. **Self-host fonts** (recommended, not blocking) — replace the Google Fonts CDN `<link>` with local `@font-face` rules per `UI_SPEC.md` Section 3, to cut a render-blocking third-party request.
-5. **Favicon + meta assets** — generate from `assets/brand/ManifiPay-mark.svg` per `UI_SPEC.md` Section 6.
-6. **Performance pass before go-live** — this site's entire value proposition includes being fast on a budget Android over Zambian mobile data. Before calling Phase 1 done: check image weight (if any photography is added later, it must be compressed/responsive), confirm no unused CSS, confirm fonts are subset if self-hosted, run it through Lighthouse mobile and treat sub-90 performance as a bug, not a nice-to-have.
+The NdalamaHub LMS demo succeeded (2026-07-21); Manifi launches on it around 1 Aug 2026. The launch build (LMS repo, phases 19–26) includes a public intake API that replaces this site's Sentinel submit flow.
+
+- **The website-side plan is `docs/LMS_INTEGRATION_PLAN.md` in this repo** — self-contained, executable only after the LMS's Phase 22 merges and the authoritative field contract exists at `ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md`. If asked to do the integration, start there; if the contract file doesn't exist yet, stop and flag.
+- Note the Phase-4 sections of `MANIFI_PROJECT_MASTER.md` §8 describe the *original* Month-3 design (`/api/loans/apply`, interim PDF mode); that design is superseded — pulled forward to the launch window with a prospect-record model and no PDF step. The master doc carries a dated correction; the LMS repo's `docs/DECISIONS.md` ("Manifi launch decisions, 2026-07-22") is authoritative.
+- Everything else about the site stays as-is: vanilla/no-build stack, locked homepage, flat-25%/30-day product presentation. The rollover/overdue mechanic now defined for the LMS remains **LMS-internal — never surface overdue/penalty mechanics on this public site** (unchanged rule).
 
 ## Things to check before making product or scope decisions
 
