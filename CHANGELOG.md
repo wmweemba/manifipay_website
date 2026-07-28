@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- `application-form.js` — retired Submit Sentinel entirely. The loan application modal now submits a JSON `POST` directly to NdalamaHub's public intake API (`https://api.ndalamahub.nxhub.online/api/public/manifipay/applications`), per `docs/LMS_INTEGRATION_PLAN.md` and the authoritative contract at `ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md` (LMS Phase 22). Submissions now create a reviewable `CustomerApplication` prospect record in the LMS instead of an email; a Manifi staff member reviews and approves/rejects it there. The applicant-facing confirmation now shows the server-issued reference (e.g. `APP20260001`) instead of the old client-generated `MP-XXXXXX` code. Collateral categories not in the LMS's fixed enum (`electronics`, `jewelry`) map to `other` with the original label preserved in `otherDescription`; `vehicle`/`business_equipment` map directly, `land_title` maps to `title_deed`. Added a hidden honeypot field (`form-website`, always empty) required by the contract. Non-success responses now surface the server's validation message inline (400) or a generic fallback (404/429/503/network error) via the existing `modal-submit-error` banner. Verified end-to-end: local payload/response handling (success, 400 validation, honeypot) via Playwright, then a live production smoke test against the real endpoint (`APP20260001`, cleanup pending) plus a live honeypot check (200, fake reference, no record created).
+
 ### Added
 - SEO / AI search visibility pass (per `online-visibility` skill): added `robots.txt` (allows Googlebot, Bingbot, and AI crawlers — GPTBot, ClaudeBot, PerplexityBot, GoogleOther, Amazonbot, Applebot — with a `Sitemap:` directive), `sitemap.xml` (single-URL, anchor-based one-page site), and `llms.txt` (plain-English summary of the product, collateral categories, loan terms, and contact info for AI systems).
 - Added `<link rel="canonical">` and Schema.org `FinancialService` JSON-LD structured data to `index.html` (name, url, telephone, email, address, areaServed, opening hours) to support rich results and local/AI search.
@@ -44,8 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Loan application form — made email mandatory (was optional) and added a required "Residential address" field to step 1 (Personal info). Added a required "Collateral category" dropdown (matching the homepage's five accepted-collateral types) and a required "Describe your collateral" free-text field to step 3 (Loan details). `application-form.js`'s `buildFormData()` updated to include `Residential Address`, `Collateral Category`, and `Collateral Description` in the Submit Sentinel payload.
 
 ### Known limitations
-- Reference number (`MP-XXXXXX` format) is generated client-side and is the **permanent** approach for this phase, not a placeholder — Submit Sentinel has no database and issues no applicant-facing reference numbers of its own (only an email Message-ID). This only changes once Month 3's LMS integration replaces this whole submit flow.
-- Submit Sentinel's CORS allowlist must include `manifipay.com` for production submissions to succeed — verified the endpoint is live and reachable, but could only confirm a real end-to-end submission is correctly CORS-rejected from `localhost`; production-origin success has not yet been verified post-deploy.
+- Superseded: the client-generated `MP-XXXXXX` reference number is replaced by the LMS's server-issued reference (see "Changed" above) — no longer a limitation.
 - Accessibility audit (Lighthouse score: 90) flagged three pre-existing items, deliberately deferred to a separate pass: missing `<main>` landmark, definition-list semantics, and colour-contrast (the last one requires a `UI_SPEC.md` colour decision, not just a markup fix).
 
 ### Removed

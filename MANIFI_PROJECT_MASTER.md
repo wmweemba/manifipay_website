@@ -320,6 +320,8 @@ Daily cron at 08:00 CAT:
 
 ## 8. Phase 4 — Website × LMS Integration
 
+> **✅ Executed — status update 2026-07-28.** The website-side swap described in `docs/LMS_INTEGRATION_PLAN.md` is live: `application-form.js` posts JSON directly to NdalamaHub's public intake API (`POST /api/public/manifipay/applications` on `https://api.ndalamahub.nxhub.online`), per the authoritative contract at `ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md` (LMS Phase 22). Submit Sentinel is retired for this form — hard swap, no dual-send. Verified live: a real test submission (`APP20260001`, cleanup pending on the LMS side) and a live honeypot check (200, fake reference, no record created). The flow diagrams and "same endpoint from day one" rationale directly below predate this design and no longer describe the build — see the 2026-07-22 entry further down for why (prospect-record model, PDF dropped).
+
 > **⚠ Superseded in part — status update 2026-07-22.** The integration is **pulled forward from Month 3 into the launch build** (LMS demo succeeded 2026-07-21; launch target 1 Aug). The design below is revised by the LMS repo's locked decisions (`ndalamahub_lms_app/docs/DECISIONS.md`, "Manifi launch decisions (2026-07-22)" — authoritative): the endpoint is a **public intake API** (`POST /api/public/<slug>/applications`) creating a reviewable **prospect record** (no User/Loan until Manifi staff approve — Manifi lends direct-to-consumer, so approval converts the prospect into a customer account + pending loan + collateral record); the interim-PDF mode is **dropped** (the LMS record is the artifact; system-generated documents are a post-launch enhancement); the authoritative field contract will live at `ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md` (created by LMS Phase 22); the website-side implementation plan is this repo's `docs/LMS_INTEGRATION_PLAN.md`. The flow diagrams and "same endpoint from day one" rationale below are kept for history but no longer describe the build.
 
 ### Objective
@@ -493,6 +495,7 @@ A running record of key decisions made during the project. Update this whenever 
 | 2026-07-21 | NdalamaHub demo delivered to Clement — successful; Manifi confirmed as launch client, target 1 Aug 2026 (William holds +1–3 weeks flex) | Full UI rebuild (LMS phases 12–17) landed before the demo; Clement approved and surfaced his real operating requirements on the call | William + Clement |
 | 2026-07-22 | LMS launch scope locked (LMS repo `docs/DECISIONS.md` "Manifi launch decisions" — authoritative; phase docs 19–26): Manifi operates **direct-to-consumer** (no employer/MOU layer, configured not forked), NRC-first borrower identity (email optional), Clement's confirmed **rollover** default mechanic (14-day grace, then outstanding capitalizes at 25% per new 30-day term anchored to the prior due date), collateral with verification-blocks-approval + letter-of-sale-blocks-disbursement, public website intake with staff review (supersedes this doc's §8 Month-3 design), auth migration to server-side sessions, production on Coolify with a fresh DB | Demo call requirements from Clement + William's planning session with the LMS planning agent | William + Clement |
 | 2026-07-22 | Website×LMS integration pulled forward from Month 3 into the launch build; interim-PDF mode dropped entirely; website-side change scoped as a Sentinel→intake-API submit swap per `docs/LMS_INTEGRATION_PLAN.md` (gated on LMS Phase 22) | Launch needs the funnel live; the prospect-record design removes the PDF step's reason to exist; keeping the website change small preserves the locked vanilla/no-build stack | William |
+| 2026-07-28 | Sentinel → LMS intake swap executed: `application-form.js` now posts JSON to NdalamaHub's public intake API instead of Submit Sentinel; hard swap (Sentinel retired for this form, no dual-send period) | LMS Phase 22 shipped and the `manifipay` tenant's public intake was enabled in production; verified end-to-end (real test submission + honeypot check) before cutover | William |
 
 ---
 
@@ -517,7 +520,7 @@ Update this section continuously. Move items to the Decisions Log or Changelog o
 - [ ] Confirm manifipay.com domain registrar and DNS access
 - [ ] NdalamaHub Claude Code audit (run before go-live — see Section 6)
 - [ ] Decision on website tech stack (post client brief)
-- [ ] Remove temporary staging origin now that go-live has happened: `https://manifipay.nxhub.online` is still in Submit Sentinel's `manifipay` client `allowedOrigins` (added for pre-launch testing). The site has migrated to the live domain `manifipay.com` — do not leave both origins active in production indefinitely.
+- [x] Submit Sentinel's `manifipay` client config — **kept intentionally, not removed** (decided 2026-07-28, alongside the LMS intake swap). The stale `https://manifipay.nxhub.online` staging origin is still in `allowedOrigins`, but Sentinel itself is being kept as a deliberate fallback: if Manifi ever stops using the LMS, loan applications can be switched back to Sentinel without rebuilding the client config from scratch. Revisit only if that fallback need goes away.
 
 ### Known Technical Gaps (NdalamaHub — pre Manifi go-live)
 
@@ -526,8 +529,8 @@ Update this section continuously. Move items to the Decisions Log or Changelog o
 - [x] Support ticket system — built (LMS Phase 08), incl. owner alerts (Phase 11)
 - [x] Subscription/trial gating + reminder flow — built (LMS Phase 10)
 - [x] Email notification crons — built (LMS Phase 09; Resend)
-- [ ] Website × LMS intake endpoint — **now in the launch build** (LMS Phase 22 creates it plus the field contract; website-side swap per this repo's `docs/LMS_INTEGRATION_PLAN.md`). The Sentinel email flow remains live until that swap.
-- [ ] CORS for manifipay.com → NdalamaHub intake — lands with LMS Phase 22 (per-route, pinned to the site origin)
+- [x] Website × LMS intake endpoint — **done 2026-07-28.** Website-side swap executed; Sentinel retired for this form.
+- [x] CORS for manifipay.com → NdalamaHub intake — confirmed working as part of the 2026-07-28 live verification (per-route, pinned to the site origin)
 - [ ] Accessibility pass deferred — Lighthouse Accessibility score is 90/100 on the homepage; three items flagged (missing `<main>` landmark, definition-list semantics, color-contrast) deliberately not fixed during the performance pass since color-contrast requires a UI_SPEC.md colour decision, not just a markup fix. Not blocking Phase 1 sign-off; revisit as a standalone task.
 
 ---

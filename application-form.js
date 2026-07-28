@@ -3,14 +3,12 @@
    repayment preview (same RATE/maths as calculator.js), and the
    submit flow.
 
-   Submit flow (current phase): PDF generation and the NdalamaHub LMS
-   integration (MANIFI_PROJECT_MASTER.md Section 8) are deferred. The
-   form's only job right now is to get the applicant's details into
-   Manifi staff's inbox as a readable email, via Submit Sentinel — a
-   separately-hosted Nexus form-relay service. This is a deliberate,
-   documented scope simplification, not a placeholder bug: no PDF, no
-   database write, no LMS integration until Month 3 re-activates the
-   full Phase 4 flow described in the master doc. */
+   Submit flow: the form posts JSON directly to NdalamaHub's public
+   intake API (POST /api/public/manifipay/applications), creating a
+   reviewable prospect record — no PDF, no email relay. See
+   docs/LMS_INTEGRATION_PLAN.md and the authoritative contract at
+   ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md. Submit
+   Sentinel has been retired for this form. */
 (function () {
   var RATE = 0.25; // flat 25% over the 30-day term — must match calculator.js
 
@@ -265,51 +263,57 @@
 
   /* ---------------- submit ---------------- */
 
-  function generateReference() {
-    // Client-side reference number. This is the PERMANENT approach for
-    // this phase, not a placeholder — Submit Sentinel (the email relay
-    // this form submits to) has no database and issues no applicant
-    // reference numbers of its own; it only returns an email Message-ID,
-    // which is not meant for display to end users. This client-generated
-    // code remains the applicant-facing reference until Month 3's LMS
-    // integration (MANIFI_PROJECT_MASTER.md Section 8) replaces this
-    // whole submit flow with a backend that issues real ones.
-    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    var code = '';
-    for (var i = 0; i < 6; i++) {
-      code += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return 'MP-' + code;
-  }
-
   function selectedOptionText(selectEl) {
     return selectEl.options[selectEl.selectedIndex].text;
   }
 
-  function buildFormData() {
+  // Website collateral categories -> the LMS's fixed enum
+  // (vehicle | business_equipment | title_deed | other). Categories with
+  // no direct enum match carry their original label in otherDescription,
+  // per INTEGRATION_CONTRACT_MANIFIPAY.md.
+  function mapCollateralType(value) {
+    if (value === 'vehicle' || value === 'business_equipment') return value;
+    if (value === 'land_title') return 'title_deed';
+    return 'other';
+  }
+
+  function buildPayload() {
     var isEmployed = employmentStatusEl.value === 'employed';
     var loanPurpose = loanPurposeEl.value === 'other'
       ? loanPurposeOtherInput.value.trim()
       : selectedOptionText(loanPurposeEl);
 
-    // Keys are human-readable labels, not internal field names — Submit
-    // Sentinel's formatEmailContent() renders whatever keys it receives
-    // directly into the email body, so these ARE what Manifi staff see.
-    var formData = new FormData();
-    formData.append('Full Name', document.getElementById('form-full-name').value.trim());
-    formData.append('NRC Number', document.getElementById('form-nrc').value.trim());
-    formData.append('Phone Number', document.getElementById('form-phone').value.trim());
-    formData.append('Email Address', document.getElementById('form-email').value.trim());
-    formData.append('Residential Address', document.getElementById('form-address').value.trim());
-    formData.append('Employment Status', selectedOptionText(employmentStatusEl));
-    formData.append('Employer Name', isEmployed ? employerInput.value.trim() : 'N/A');
-    formData.append('Monthly Income', 'K' + document.getElementById('form-monthly-income').value);
-    formData.append('Collateral Category', selectedOptionText(document.getElementById('form-collateral-type')));
-    formData.append('Collateral Description', document.getElementById('form-collateral-description').value.trim());
-    formData.append('Loan Amount Requested', 'K' + loanAmountInput.value);
-    formData.append('Loan Purpose', loanPurpose);
-    formData.append('Repayment Term', '30 days (fixed)');
-    return formData;
+    var collateralTypeEl = document.getElementById('form-collateral-type');
+    var collateralValue = collateralTypeEl.value;
+    var mappedType = mapCollateralType(collateralValue);
+
+    var collateral = {
+      type: mappedType,
+      description: document.getElementById('form-collateral-description').value.trim()
+    };
+    if (mappedType === 'other') {
+      collateral.otherDescription = selectedOptionText(collateralTypeEl);
+    }
+
+    return {
+      applicant: {
+        fullName: document.getElementById('form-full-name').value.trim(),
+        nrc: document.getElementById('form-nrc').value.trim(),
+        phone: document.getElementById('form-phone').value.trim(),
+        email: document.getElementById('form-email').value.trim(),
+        address: document.getElementById('form-address').value.trim(),
+        employmentStatus: selectedOptionText(employmentStatusEl),
+        employerName: isEmployed ? employerInput.value.trim() : undefined,
+        monthlyIncome: Number(document.getElementById('form-monthly-income').value)
+      },
+      loanRequest: {
+        amount: Number(loanAmountInput.value),
+        purpose: loanPurpose,
+        termDays: 30
+      },
+      collateral: collateral,
+      website: document.getElementById('form-website').value
+    };
   }
 
   function showConfirmation(referenceNumber) {
@@ -318,11 +322,24 @@
     confirmationSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function showSubmitError() {
+  function showSubmitError(message) {
+    var textEl = document.getElementById('modal-submit-error-text');
+    if (textEl && message) textEl.textContent = message;
     submitError.hidden = false;
   }
 
-  var SUBMIT_SENTINEL_URL = 'https://forms.nxhub.online/submit/manifipay';
+  var GENERIC_ERROR_MESSAGE = 'Something went wrong sending your application. Please try again, or call us directly at +260 974 579 311.';
+  var LMS_INTAKE_URL = 'https://api.ndalamahub.nxhub.online/api/public/manifipay/applications';
+
+  function errorMessageFor(status, data) {
+    if (status === 400 && data && Array.isArray(data.errors) && data.errors.length) {
+      return data.errors.join(' ');
+    }
+    if (status === 429) {
+      return 'Too many attempts from this connection — please wait a few minutes and try again.';
+    }
+    return GENERIC_ERROR_MESSAGE;
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -331,30 +348,26 @@
     submitError.hidden = true;
     submitBtn.disabled = true;
 
-    fetch(SUBMIT_SENTINEL_URL, {
+    fetch(LMS_INTAKE_URL, {
       method: 'POST',
-      // Do NOT set Content-Type manually — the browser sets the correct
-      // multipart boundary automatically for a FormData body. Setting it
-      // manually breaks boundary parsing on Submit Sentinel's end.
-      body: buildFormData()
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(buildPayload())
     })
       .then(function (res) {
         return res.json()
           .catch(function () { return null; })
           .then(function (data) {
-            // Submit Sentinel returns 202 (not 200) when the form was
-            // received but email delivery itself failed server-side —
-            // that's still informational, not a user-facing failure, so
-            // accept either a 2xx status or an explicit success:true body.
-            var success = res.ok || Boolean(data && data.success);
-            if (!success) throw new Error('Submit Sentinel returned ' + res.status);
-            closeModalForce();
-            showConfirmation(generateReference());
+            if (res.ok && data && data.success) {
+              closeModalForce();
+              showConfirmation(data.reference);
+              return;
+            }
+            showSubmitError(errorMessageFor(res.status, data));
           });
       })
       .catch(function (err) {
-        console.error('[ManifiPay] Submit Sentinel request failed.', err);
-        showSubmitError();
+        console.error('[ManifiPay] NdalamaHub intake request failed.', err);
+        showSubmitError(GENERIC_ERROR_MESSAGE);
       })
       .finally(function () {
         submitBtn.disabled = false;
