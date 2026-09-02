@@ -1,6 +1,6 @@
 # LMS Integration Plan — website side (execute after NdalamaHub Phase 22)
 
-**Written:** 2026-07-22 (NdalamaHub planning agent). **Status: NOT READY TO EXECUTE YET** — blocked until NdalamaHub's Phase 22 (`docs/22-public-intake-api.md` in the LMS repo) is merged and `docs/INTEGRATION_CONTRACT_MANIFIPAY.md` exists there. William will hand this doc to the execution agent when that gate opens; if you've been handed this doc, verify the contract file exists first — if it doesn't, stop.
+**Written:** 2026-07-22. **Status updated 2026-07-28: ✅ DONE — implemented and working in production.** The website form now posts to `POST https://api.ndalamahub.nxhub.online/api/public/manifipay/applications` (slug `manifipay`, origin-pinned to `https://manifipay.com`) and a submission auto-creates a loan application in NdalamaHub — confirmed by a real production submission on 2026-07-28. This document is retained as the record of the change and the contract reference; the steps below describe what was done. Re-verify against the live form during the final launch review.
 
 **The authoritative interface spec** lives in the NdalamaHub repo (it defines the API, so it owns the contract):
 `/Users/williammweemba/Dev_Projects/ndalamahub_lms_app/docs/INTEGRATION_CONTRACT_MANIFIPAY.md`
